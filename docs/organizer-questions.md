@@ -2,15 +2,17 @@
 
 Status: DRAFT, not sent. Source: `PRD.md` §18 item 1. Sender: Raka. Channel and deadline: to be confirmed by the team.
 
+Status update (25 Nov): item 1 is answered. DevRel confirmed on 23 Nov that ESC is for Unichain and Base only, so the team submits to SIFI with Ethereum Sepolia as chain X. Re-check items 2 to 6 before sending. Source: team update, `PRD.md` §4.4.
+
 Evidence labels follow `PRD.md` §0.1.
 
 ## Message (BLUF)
 
-Subject: Alarm Token (4-person team): 6 rule questions before we submit on 4 Dec
+Subject: nothief (4-person team): 6 rule questions before we submit on 4 Dec
 
 Hello,
 
-We are building Alarm Token for the Reactive Omni Buildathon. It runs on Reactive Lasna and Base Sepolia, plus one more
+We are building nothief for the Reactive Omni Buildathon. It runs on Reactive Lasna and Base Sepolia, plus one more
 testnet chain. We need six answers to avoid a rule mistake at submission. One question per point:
 
 1. **Second chain and track.** The Every Second Counts brief names Unichain Sepolia and Base Sepolia. LayerZero lists
@@ -24,7 +26,7 @@ testnet chain. We need six answers to avoid a rule mistake at submission. One qu
 6. **Deadline.** What is the exact deadline time and time zone? We plan to submit on 4 Dec.
 
 Thank you.
-Alarm Token team
+nothief team
 
 ## Why each question matters (internal)
 

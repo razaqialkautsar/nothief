@@ -2,7 +2,7 @@
 
 Status: DRAFT. Not final. Owner: Raka. Handoff target: Bayu (dashboard). Source: `PRD.md` §15, §9.
 
-All items below are proposals [Opinion]. The team decides. The name "Alarm Token" is the working name from `PRD.md`.
+All items below are proposals [Opinion]. The team decides. The name nothief is final (team, 25 Nov).
 Open: is the name final? (`.context` gap 2). Proposed lock date: 24 Nov, so the dashboard can use it from 25 Nov.
 
 ## Positioning
@@ -10,7 +10,7 @@ Open: is the name final? (`.context` gap 2). Proposed lock date: 24 Nov, so the 
 - One-liner (official, `PRD.md` §1): "When a token's bridge config is hijacked, your tokens exit to stablecoin
   automatically: no bot, no server, no issuer permission."
 - Metaphor for non-experts (`PRD.md` §2.1): a voucher printed only on a letter from a registered partner office. A
-  thief swaps the partner, and the vouchers lose value. Alarm Token sells your vouchers for stable money first.
+  thief swaps the partner, and the vouchers lose value. nothief sells your vouchers for stable money first.
 - Differentiator: the only visible entry that reacts to bridge-trust hijacks of omnichain tokens, with on-chain
   evidence from two incidents (`PRD.md` §4.5; gallery check is limited).
 - Tone: calm, factual, no hype. Drills are always labeled as drills.

@@ -5,7 +5,7 @@ test is not evidence of on-chain behavior.
 
 | Gate | Result | Date | Evidence |
 |---|---|---|---|
-| G1 | **Partly passed.** Basic loop and keeperless `Progress` loop work on-chain. (i) dynamic subscribe, (iii) `Baseline` events, and (iv) `DelegateSet` rate not run yet | 26 Nov 2026 | [G1 below](#g1) |
+| G1 | **Partly passed.** Basic loop and keeperless `Progress` loop work on-chain. (iv) `DelegateSet` rate measured 1 Dec. (i) dynamic subscribe and (iii) `Baseline` events not run yet | 26 Nov, 1 Dec 2026 | [G1 below](#g1) |
 | G2 | No data yet | | |
 | G3 | No data yet | | |
 | G4 | No data yet. First data point from G1: proxy overhead, see [G1 findings](#findings) | | |
@@ -94,4 +94,23 @@ owner-only `withdraw`.
 
 - (i) + (iii): `watch(tokenX)` on Base Sepolia, then `BaselineReporter.report(tokenX, 40245)` on Ethereum Sepolia, and
   check `G1Receiver.baselines(tokenX)`. Needs an OApp token on Ethereum Sepolia (DemoOFT from G2).
-- (iv): count `DelegateSet` logs on both testnet endpoints over a fixed block range with `cast logs`.
+
+### G1 (iv): `DelegateSet` frequency on the testnet endpoints (1 Dec 2026)
+
+`AlarmReactive` subscribes to `DelegateSet` on the whole EndpointV2 of both chains, because the event has no indexed
+params (`PRD.md` §7.4). Every `DelegateSet` from any OApp therefore runs `react()` on Lasna. Counted with
+`bash scripts/count-delegateset.sh` (read-only `eth_getLogs` on `0x6EDCE65403992e310A62460808c4b910D972f10f`,
+topic0 from `PRD.md` §20.2), no failed chunks:
+
+| Chain | Blocks | Time span (block timestamps) | `DelegateSet` logs | Unique senders |
+|---|---|---|---|---|
+| Base Sepolia | 65,950,378 – 66,058,377 (108,000) | 21,600 s (6 h) | 3 | 3 |
+| Ethereum Sepolia | 12,243,440 – 12,250,639 (7,200) | 92,640 s (~25.7 h) | 26 | 25 |
+
+[Fact: the counts above.] About 0.5 per hour on Base Sepolia and 1 per hour on Ethereum Sepolia in these windows.
+[Inference] At that rate the endpoint-wide subscription adds roughly 30 `react()` calls a day, each returning right
+after the sender lookup, so it is not a cost risk. The lREACT cost per `react()` call is not measured yet (G4). Two
+windows on one day are a sample, not a guarantee: a burst of OApp deployments would raise the rate.
+
+`sepolia.base.org` limits `eth_getLogs` to 200 blocks per request (about 40 s of Base Sepolia blocks), so the Base
+count uses 200-block chunks.

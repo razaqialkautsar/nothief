@@ -11,8 +11,8 @@ Read `PRD.md` and `CLAUDE.md` before this file.
 
 - **Deadline:** submit on **4 Dec 2026** (event ends 5 Dec, time zone not published). 7 days left (27 Nov).
 - **Schedule: behind.** `PRD.md` §16 planned G1, G2, and G6 for 23–24 Nov and the core loop for 25–28 Nov. G1 passed
-  in full on 2 Dec. G2 (both ways) and G6 (Uniswap v3 pool) passed on 2 Dec. `AlarmReactive` is written (draft PR #27, not
-  deployed); `AlarmExecutor` does not exist yet.
+  in full on 2 Dec. G2 (both ways) and G6 (Uniswap v3 pool) passed on 2 Dec. `AlarmReactive` runs on Lasna with a stand-in
+  executor: S1 and S2 proven end to end on 2 Dec (`docs/gates.md`). `AlarmExecutor` does not exist yet.
 - **Track: SIFI (Set It and Forget It)**, decided by Razaqi on 25 Nov. Chain X is Ethereum Sepolia; G2 goes straight
   there. ESC is a later, config-only option, only if G5 latency supports "why Omni" and DevRel answers the follow-up
   questions (`PRD.md` §4.4). Organizers confirmed that ESC covers only Unichain Sepolia + Base Sepolia, that testing on

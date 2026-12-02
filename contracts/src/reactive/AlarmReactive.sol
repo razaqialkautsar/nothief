@@ -183,6 +183,8 @@ contract AlarmReactive is AbstractReactive {
     event S2Armed(address indexed baseToken, uint256 indexed chainId, address token, uint32 srcEid);
     event S2Confirmed(address indexed baseToken, uint256 indexed chainId, uint32 srcEid, bool exitStarted);
     event ExitRunEnded(address indexed baseToken, uint8 phase);
+    /// @notice The owner cleared a stuck run (`resetRun`).
+    event RunReset(address indexed baseToken, uint8 phase);
 
     /// @param originTxHash Hash of the origin-chain tx whose log caused the request, for the latency tool (M14).
     event CallbackRequested(address indexed baseToken, bytes4 indexed selector, uint256 cursor, uint256 originTxHash);
@@ -192,6 +194,7 @@ contract AlarmReactive is AbstractReactive {
     error AlreadySet();
     error GasLimitTooLow(uint64 gasLimit);
     error WithdrawFailed();
+    error NoRun(address baseToken);
 
     // ---------------------------------------------------------------------------------------------------------------
     // Setup
@@ -261,6 +264,20 @@ contract AlarmReactive is AbstractReactive {
         (bool ok,) = payable(OWNER).call{value: amount}("");
         if (!ok) revert WithdrawFailed();
         emit Withdrawn(OWNER, amount);
+    }
+
+    /// @notice Clears a stuck exit run so the next alarm can start a new one. A run gets stuck when its `ExitCompleted`
+    ///         is never processed: events that arrive while this contract is in debt are dropped, not replayed
+    ///         (docs/gates.md, "AlarmReactive on testnet", finding 2). Baselines and the S2 watch are kept.
+    /// @dev Use only after checking on Base Sepolia that the executor is not still running that token's exit, or a new
+    ///      alarm could start a second run beside it.
+    /// @param baseToken Base Sepolia token whose run is cleared.
+    function resetRun(address baseToken) external onlyOwner {
+        ExitRun storage run = exitRun[baseToken];
+        if (run.phase == PHASE_NONE) revert NoRun(baseToken);
+        emit RunReset(baseToken, run.phase);
+        run.phase = PHASE_NONE;
+        run.confirmPending = false;
     }
 
     /// @notice Pays any debt to the system contract from this contract's balance. Anyone may call it.

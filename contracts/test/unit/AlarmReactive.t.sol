@@ -392,6 +392,38 @@ contract AlarmReactiveTest is Test {
         );
     }
 
+    // ---------------------------------------------------------------- resetRun
+
+    function test_resetRun_clearsStuckRunSoNextAlarmStartsAgain() public {
+        _register();
+        _peerSet(BASE, baseToken, EID_X, _peer(attacker));
+        assertEq(_phase(), reactive.PHASE_ALARM());
+        // Second alarm while the run is stuck: no new callback.
+        _peerSet(BASE, baseToken, EID_X, _peer(tokenX));
+        assertEq(sys.requestCount(), 1);
+
+        reactive.resetRun(baseToken);
+        assertEq(_phase(), reactive.PHASE_NONE());
+
+        _peerSet(BASE, baseToken, EID_X, _peer(attacker));
+        assertEq(sys.requestCount(), 2, "a new run starts after the reset");
+        assertEq(_phase(), reactive.PHASE_ALARM());
+    }
+
+    function test_resetRun_revertsWithoutRun() public {
+        _register();
+        vm.expectRevert(abi.encodeWithSelector(AlarmReactive.NoRun.selector, baseToken));
+        reactive.resetRun(baseToken);
+    }
+
+    function test_resetRun_onlyOwner() public {
+        _register();
+        _peerSet(BASE, baseToken, EID_X, _peer(attacker));
+        vm.prank(attacker);
+        vm.expectRevert(abi.encodeWithSelector(AlarmReactive.NotOwner.selector, attacker));
+        reactive.resetRun(baseToken);
+    }
+
     function test_peerSet_newEidWithoutBaselineAlarms() public {
         _register();
         _peerSet(BASE, baseToken, EID_OTHER, _peer(attacker));

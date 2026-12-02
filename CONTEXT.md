@@ -11,7 +11,7 @@ Read `PRD.md` and `CLAUDE.md` before this file.
 
 - **Deadline:** submit on **4 Dec 2026** (event ends 5 Dec, time zone not published). 7 days left (27 Nov).
 - **Schedule: behind.** `PRD.md` §16 planned G1, G2, and G6 for 23–24 Nov and the core loop for 25–28 Nov. G1 partly
-  passed on 26 Nov; G2 and G6 have not run. The core contracts (`AlarmReactive`, `AlarmExecutor`) do not exist yet.
+  passed on 26 Nov. G2 passed both ways on 2 Dec. G6 has not run. The core contracts (`AlarmReactive`, `AlarmExecutor`) do not exist yet.
 - **Track: SIFI (Set It and Forget It)**, decided by Razaqi on 25 Nov. Chain X is Ethereum Sepolia; G2 goes straight
   there. ESC is a later, config-only option, only if G5 latency supports "why Omni" and DevRel answers the follow-up
   questions (`PRD.md` §4.4). Organizers confirmed that ESC covers only Unichain Sepolia + Base Sepolia, that testing on
@@ -19,8 +19,8 @@ Read `PRD.md` and `CLAUDE.md` before this file.
   [Fact: Reactive DevRel, Telegram, 23 Nov]
 - **Design:** final in `PRD.md`. Reasoning (Indonesian) in `D:\Project\HACKATHON LAGI\alarm-token-final.md`.
 - **Deployed (gate and tooling contracts only, by Aga):** `G1Reactive` on Lasna, `G1Receiver` on Base Sepolia,
-  `BaselineReporter` on Ethereum Sepolia. Addresses in `deployments/`, tx hashes in `docs/gates.md`. `DemoOFT` is not
-  deployed yet.
+  `BaselineReporter` on Ethereum Sepolia, and `DemoOFT` on Base Sepolia and Ethereum Sepolia (2 Dec, wired both ways).
+  Addresses in `deployments/`, tx hashes in `docs/gates.md`.
 
 ### Code in `main`
 
@@ -70,10 +70,7 @@ params (sender, recipient).
 
 ## 3. Not known yet (must be resolved by doing, not guessing)
 
-- Whether OFT messages work both ways between Base Sepolia and Ethereum Sepolia (G2), and whether the default
-  `lzReceive` gas (200,000) is enough on Ethereum Sepolia.
-- Whether a `DemoOFT` deploy with the node's gas estimate (~19.9M, above 16,777,216) is accepted on Ethereum Sepolia.
-  An `eth_call` with a 20,000,000 limit succeeds.
+- Whether the default `lzReceive` gas (200,000) is enough toward Ethereum Sepolia. G2 used 400,000 in that direction.
 - G1 parts not run: (i) dynamic subscribe and (iii) `Baseline` delivery (both need `DemoOFT` on Ethereum Sepolia).
   (iv) `DelegateSet` frequency was measured on 1 Dec: about 0.5 per hour on Base Sepolia and 1 per hour on Ethereum
   Sepolia (`docs/gates.md`).

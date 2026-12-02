@@ -6,7 +6,7 @@ test is not evidence of on-chain behavior.
 | Gate | Result | Date | Evidence |
 |---|---|---|---|
 | G1 | **Partly passed.** Basic loop and keeperless `Progress` loop work on-chain. (iv) `DelegateSet` rate measured 1 Dec. (i) dynamic subscribe and (iii) `Baseline` events not run yet | 26 Nov, 1 Dec 2026 | [G1 below](#g1) |
-| G2 | No data yet | | |
+| G2 | **Passed, both directions.** `DemoOFT` sent Base Sepolia → Ethereum Sepolia and back, `OFTReceived` on each destination | 2 Dec 2026 | [G2 below](#g2) |
 | G3 | No data yet | | |
 | G4 | No data yet. First data point from G1: proxy overhead, see [G1 findings](#findings) | | |
 | G5 | No data yet | | |
@@ -114,3 +114,40 @@ windows on one day are a sample, not a guarantee: a burst of OApp deployments wo
 
 `sepolia.base.org` limits `eth_getLogs` to 200 blocks per request (about 40 s of Base Sepolia blocks), so the Base
 count uses 200-block chunks.
+
+## G2
+
+### G2: OFT messages both ways, Base Sepolia ↔ Ethereum Sepolia (2 Dec 2026)
+
+`DemoOFT` is at the same address on both chains, `0x8001E313bc10119856AbF33701574cd79800f810` (same deployer nonce).
+Owner and delegate: the deployer.
+
+| Step | Chain | Tx | Block |
+|---|---|---|---|
+| Deploy `DemoOFT` (gas used 2,860,638) | Base Sepolia | `0x41208ec91af92a85e83fc3a1af4e816b6f74cc985505cf0873b356d370eb675b` | |
+| Deploy `DemoOFT`, `--skip-simulation` (gas used 19,756,184) | Ethereum Sepolia | `0xf6a6c8da1c686b2b024bc42cf6a62b182e6661babd7f2d39cea66cce9bf1a9b1` | |
+| `setPeer(40161, DemoOFT)` | Base Sepolia | `0x9637678969b677c27f09cd0cfd897871dfbd086d7549727a5c618471ba6cb7bf` | |
+| `setPeer(40245, DemoOFT)` | Ethereum Sepolia | `0x5e0accbcda043a6f70a5a95892dc9b788955ac3be50563d6985ad5348e249a72` | |
+| Send 100 tokens to EID 40161, `lzReceive` gas 400,000 | Base Sepolia | `0x1571084d1c45af176fd06e3993fc6a4461464d7848be01142fcc3ab171a1c4c6` | 66,299,006 |
+| `OFTReceived`, GUID `0x6e5b5379…c947d118` | Ethereum Sepolia | `0x2b89cb7b4cebaff5db0344bd3004c7e17d6b6f77cef6eb204fe1a20567836a65` | 12,254,318 |
+| Send 100 tokens to EID 40245, `lzReceive` gas 200,000 | Ethereum Sepolia | `0x8f813fe16c7187f83ecc8b803cf05ab7dd5d2d079e48585ef529fbf3fb351d2c` | 12,254,309 |
+| `OFTReceived`, GUID `0x006a44ac…c9d12236` | Base Sepolia | `0xc9d084cda41901e28c098aca4f4e162a9d8db517cf6ef565ace5378e1cb97c15` | 66,299,553 |
+
+[Fact: the txs above.] Both directions deliver with the default LayerZero testnet config. Send to `OFTReceived`, from
+block timestamps (`bash scripts/latency.sh`): Base → Ethereum Sepolia 146 s, Ethereum Sepolia → Base 83 s (n = 1 each).
+LayerZero fees: 98,985,471,650,703 wei (from Base) and 104,019,488,596,558 wei (from Ethereum Sepolia).
+
+Findings:
+1. The first Base Sepolia deploy was not sent: the wallet held 0.0000992 ETH and the node wanted 0.000205 ETH for gas
+   limit × max fee. The deployer was topped up with 0.01 ETH through the Base Sepolia `L1StandardBridge`
+   `0xfd0Bf71F60660E2f608ed56e1659C450eB113120` (on-chain: `version()` 2.8.0, `OTHER_BRIDGE()` = `0x4200…0010`),
+   tx `0xdb6f84ec86940a45d657c46a3b6877d3b2d4aec6304e4be5c3a701f65bc295b1` on Ethereum Sepolia. It arrived on Base
+   Sepolia about 4 minutes later.
+2. The `DemoOFT` creation on Ethereum Sepolia used 19,756,184 gas, above 16,777,216, and was accepted.
+3. Toward Ethereum Sepolia only 400,000 `lzReceive` gas was tried. Whether 200,000 is enough there is still open.
+4. A cross-chain message takes minutes (83–146 s here), far longer than the G1 Reactive loop (2–3 s on Base
+   Sepolia). [Inference] In scenario (a) most of the time between the attack on chain X and fake tokens on Base is
+   LayerZero delivery, not our loop.
+
+Unblocked by this: G1 (i) and (iii) (need a token on Ethereum Sepolia), G6 pool (`CreateDemoPool`, needs testnet USDC),
+and the drills.

@@ -3,6 +3,9 @@
   "contracts": {
     "G1Receiver": {
       "address": "0xb5d279B63f40c3E0e24B53F058564658CFd90414"
+    },
+    "DemoOFT": {
+      "address": "0x8001E313bc10119856AbF33701574cd79800f810"
     }
   }
 }

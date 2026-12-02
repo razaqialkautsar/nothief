@@ -37,6 +37,10 @@ jobs:
       - name: Show versions
         run: forge --version
 
+      # CLAUDE.md section 6.2: `forge fmt` before committing. Fails the job on any unformatted file.
+      - name: Check formatting
+        run: forge fmt --check
+
       - name: Build
         run: forge build --sizes
 

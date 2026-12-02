@@ -6,6 +6,9 @@
     },
     "DemoOFT": {
       "address": "0x8001E313bc10119856AbF33701574cd79800f810"
+    },
+    "AttackerPeer": {
+      "address": "0xd38884EE5a46E17Ec5861CE1fE9923d0398c98c9"
     }
   }
 }

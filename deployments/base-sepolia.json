@@ -9,6 +9,9 @@
     },
     "UniswapV3Pool_DemoOFT_USDC_3000": {
       "address": "0x467FfbF78682C91289FF152Ff776e732b115b59B"
+    },
+    "AlarmProbe": {
+      "address": "0xc52e3a55e34aD13f13597C79eE3fe37A837bfe37"
     }
   }
 }

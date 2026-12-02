@@ -10,7 +10,7 @@ test is not evidence of on-chain behavior.
 | G3 | No data yet | | |
 | G4 | No data yet. First data point from G1: proxy overhead, see [G1 findings](#findings) | | |
 | G5 | No data yet | | |
-| G6 | No data yet | | |
+| G6 | **Passed (Uniswap v3).** DemoOFT/USDC pool created and seeded, swap works, `Swap` event format read on-chain | 2 Dec 2026 | [G6 below](#g6) |
 
 All transactions below are testnet drills played by the team (Aga). Deployer: `0x0BbF1c9aEB3930dEb3B0a58501595aBC750c160C`.
 
@@ -164,5 +164,35 @@ Findings:
    Sepolia). [Inference] In scenario (a) most of the time between the attack on chain X and fake tokens on Base is
    LayerZero delivery, not our loop.
 
-Unblocked by this: G1 (i) and (iii) (need a token on Ethereum Sepolia), G6 pool (`CreateDemoPool`, needs testnet USDC),
-and the drills.
+Unblocked by this: G1 (i) and (iii), G6, and the drills (all recorded below or above).
+
+## G6
+
+### G6: DemoOFT/USDC pool on Uniswap v3, Base Sepolia (2 Dec 2026)
+
+Pool: `0x467FfbF78682C91289FF152Ff776e732b115b59B`, fee 3000. token0 = USDC `0x036CbD53842c5426634e7929541eC2318f3dCF7e`,
+token1 = `DemoOFT` `0x8001E313bc10119856AbF33701574cd79800f810`. Full-range position NFT 86136, seeded with 10 USDC and
+100,000 DEMO (starting price 0.0001 USDC per DEMO).
+
+| Step | Chain | Tx |
+|---|---|---|
+| Get USDC: 0.003 ETH → 24.199555 USDC through `SwapRouter02` in the existing WETH/USDC 0.3% pool `0x46880b404CD35c165EDdefF7421019F8dD25F4Ad` | Base Sepolia | `0x74f8ed827f7e12cb59d58a628efd395a181a1c21da248e985169f3430541b758` |
+| `createAndInitializePoolIfNecessary` | Base Sepolia | `0xde7a8358a3d77299a3422be8741283485191b7e7d6d0d52c16d1863d9a98c03c` |
+| approve USDC, approve DEMO | Base Sepolia | `0xf0bf42dd83a454403a7437ca683c1d362798034989f0e718e7cb64564868a8a8`, `0xca7ee37924e5569f2b0f148bb4483c1cf36c057da6f634538e475513cd161c33` |
+| `mint` full-range position | Base Sepolia | `0x077fb5a47cd0e8f157f560c531bbade1e40b1e4c8488510110034fc8ba027167` |
+| `SwapDemoPool`: sell 1,000 DEMO, received 0.098715 USDC (block 66,302,031) | Base Sepolia | `0x5e4cb2317cd99029e7f31f3ce79f21e7c98ccfda24861a68a79e41e3d393580d` |
+
+`Swap` event read from the swap receipt [Fact]:
+- topic0 `0xc42079f94a6350d7e6235f29174924f928cc2ac818eb64fed8004e115fbcca67` =
+  `keccak256("Swap(address,address,int256,int256,uint160,uint128,int24)")`.
+- Two indexed params: topic1 = sender (`SwapRouter02` `0x94cC…2bc4`), topic2 = recipient (the deployer). `opCode` 3.
+- Data, five 32-byte words: amount0 (−98,715, USDC out), amount1 (+1,000e18, DEMO in), sqrtPriceX96
+  (`0x6051787ffffffffffffb3332a57517a`), liquidity (1e15), tick (368,630).
+
+This matches what `AlarmReactive` decodes (sqrtPriceX96 in word 2, data length 160 bytes). With DEMO as token1,
+`ExitMath.priceFromSqrtPriceX96(sqrtPriceX96, false)` gives about 9.8e19 (USDC units per DEMO wei, scaled by 1e36),
+which is 0.000098 USDC per DEMO, the same as the pool price computed off-chain from sqrtPriceX96 [Inference: computed
+off-chain with the same formula, not run on-chain].
+
+Getting USDC by swap instead of the Circle faucet: the faucet needs a browser and captcha. A testnet ETH → USDC swap in
+an existing Uniswap pool works without it.

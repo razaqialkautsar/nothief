@@ -11,7 +11,7 @@ Read `PRD.md` and `CLAUDE.md` before this file.
 
 - **Deadline:** submit on **4 Dec 2026** (event ends 5 Dec, time zone not published). 7 days left (27 Nov).
 - **Schedule: behind.** `PRD.md` §16 planned G1, G2, and G6 for 23–24 Nov and the core loop for 25–28 Nov. G1 passed
-  in full on 2 Dec, G2 passed both ways on 2 Dec, G6 has not run. `AlarmReactive` is written (draft PR #27, not
+  in full on 2 Dec. G2 (both ways) and G6 (Uniswap v3 pool) passed on 2 Dec. `AlarmReactive` is written (draft PR #27, not
   deployed); `AlarmExecutor` does not exist yet.
 - **Track: SIFI (Set It and Forget It)**, decided by Razaqi on 25 Nov. Chain X is Ethereum Sepolia; G2 goes straight
   there. ESC is a later, config-only option, only if G5 latency supports "why Omni" and DevRel answers the follow-up
@@ -72,7 +72,6 @@ params (sender, recipient).
 ## 3. Not known yet (must be resolved by doing, not guessing)
 
 - Whether the default `lzReceive` gas (200,000) is enough toward Ethereum Sepolia. G2 used 400,000 in that direction.
-- Uniswap v3 on-chain result and the real `Swap` event (G6). v4 was not evaluated.
 - Gas: callback batch size, proxy `_extraGas` / `_maxChargeGas`, ladder cost (G3, G4). The callback limit for
   `AlarmExecutor` is the swap cost plus the proxy overhead above.
 
@@ -81,9 +80,9 @@ params (sender, recipient).
 | # | Task | Owner | Status | Done when |
 |---|---|---|---|---|
 | 3 | Fund testnet wallets: Base Sepolia and Ethereum Sepolia ETH, USDC (Circle faucet), lREACT | Aga done; Razaqi for his own deployer (`scripts/wallet.sh`) | Razaqi not done | Balances confirmed with `bash scripts/wallet.sh balance` |
-| 4 | **G1:** event → `react()` on Lasna → callback to a dummy on Base Sepolia, plus dynamic subscribe and `Progress` loop | Aga (Razaqi reviews) | Partly passed 26 Nov; (iv) measured 1 Dec; (i), (iii) left | Receiver's callback event plus origin → reactive → callback tx hashes in `docs/gates.md` (`PRD.md` §14, changed 27 Nov) |
-| 5 | **G2:** deploy and wire `DemoOFT` on Base Sepolia and Ethereum Sepolia, send in both directions | Razaqi deploys and wires, Aga sends | Scripts ready; waits for Razaqi's wallet. Aga waits for the Ethereum Sepolia address | Both directions executed; tx hashes in `docs/gates.md` |
-| 6 | **G6:** create and seed the DemoOFT/USDC pool on Base Sepolia, swap | Razaqi | Scripts ready, waits for wallets | Swap works; `Swap` event format noted |
+| 4 | **G1:** event → `react()` on Lasna → callback to a dummy on Base Sepolia, plus dynamic subscribe and `Progress` loop | Aga (Razaqi reviews) | Passed: loop 26 Nov, (iv) 1 Dec, (i) and (iii) 2 Dec | Receiver's callback event plus origin → reactive → callback tx hashes in `docs/gates.md` (`PRD.md` §14, changed 27 Nov) |
+| 5 | **G2:** deploy and wire `DemoOFT` on Base Sepolia and Ethereum Sepolia, send in both directions | Razaqi deploys and wires, Aga sends | Passed 2 Dec. Aga deployed and wired from the Aga deployer to unblock G1 and G6 | Both directions executed; tx hashes in `docs/gates.md` |
+| 6 | **G6:** create and seed the DemoOFT/USDC pool on Base Sepolia, swap | Razaqi | Passed 2 Dec (run by Aga). Pool `0x467F…b59B` | Swap works; `Swap` event format noted |
 | 7 | Dashboard skeleton with wallet connect and network guard | Bayu | Merged (#22). Open: meaning of `reserves()`, 1-of-N DVN rule | Runs locally, testnet only |
 | 8 | Branding draft, video outline, judge guide outline | Raka | Landing page merged (#20); drafts not in repo yet | Drafts in `docs/` |
 | 9 | `AlarmReactive` | Aga | Not started; interface agreed (§5), price conversion open | Compiles, tested, reviewed by Razaqi |

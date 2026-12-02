@@ -10,8 +10,9 @@ Read `PRD.md` and `CLAUDE.md` before this file.
 ## 1. Where the project stands
 
 - **Deadline:** submit on **4 Dec 2026** (event ends 5 Dec, time zone not published). 7 days left (27 Nov).
-- **Schedule: behind.** `PRD.md` §16 planned G1, G2, and G6 for 23–24 Nov and the core loop for 25–28 Nov. G1 partly
-  passed on 26 Nov. G2 passed both ways on 2 Dec. G6 has not run. The core contracts (`AlarmReactive`, `AlarmExecutor`) do not exist yet.
+- **Schedule: behind.** `PRD.md` §16 planned G1, G2, and G6 for 23–24 Nov and the core loop for 25–28 Nov. G1 passed
+  in full on 2 Dec, G2 passed both ways on 2 Dec, G6 has not run. `AlarmReactive` is written (draft PR #27, not
+  deployed); `AlarmExecutor` does not exist yet.
 - **Track: SIFI (Set It and Forget It)**, decided by Razaqi on 25 Nov. Chain X is Ethereum Sepolia; G2 goes straight
   there. ESC is a later, config-only option, only if G5 latency supports "why Omni" and DevRel answers the follow-up
   questions (`PRD.md` §4.4). Organizers confirmed that ESC covers only Unichain Sepolia + Base Sepolia, that testing on
@@ -71,9 +72,6 @@ params (sender, recipient).
 ## 3. Not known yet (must be resolved by doing, not guessing)
 
 - Whether the default `lzReceive` gas (200,000) is enough toward Ethereum Sepolia. G2 used 400,000 in that direction.
-- G1 parts not run: (i) dynamic subscribe and (iii) `Baseline` delivery (both need `DemoOFT` on Ethereum Sepolia).
-  (iv) `DelegateSet` frequency was measured on 1 Dec: about 0.5 per hour on Base Sepolia and 1 per hour on Ethereum
-  Sepolia (`docs/gates.md`).
 - Uniswap v3 on-chain result and the real `Swap` event (G6). v4 was not evaluated.
 - Gas: callback batch size, proxy `_extraGas` / `_maxChargeGas`, ladder cost (G3, G4). The callback limit for
   `AlarmExecutor` is the swap cost plus the proxy overhead above.

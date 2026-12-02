@@ -5,7 +5,7 @@ test is not evidence of on-chain behavior.
 
 | Gate | Result | Date | Evidence |
 |---|---|---|---|
-| G1 | **Partly passed.** Basic loop and keeperless `Progress` loop work on-chain. (iv) `DelegateSet` rate measured 1 Dec. (i) dynamic subscribe and (iii) `Baseline` events not run yet | 26 Nov, 1 Dec 2026 | [G1 below](#g1) |
+| G1 | **Passed.** Basic loop and keeperless `Progress` loop (26 Nov), (iv) `DelegateSet` rate (1 Dec), (i) dynamic subscribe and (iii) `Baseline` delivery (2 Dec) | 26 Nov – 2 Dec 2026 | [G1 below](#g1) |
 | G2 | **Passed, both directions.** `DemoOFT` sent Base Sepolia → Ethereum Sepolia and back, `OFTReceived` on each destination | 2 Dec 2026 | [G2 below](#g2) |
 | G3 | No data yet | | |
 | G4 | No data yet. First data point from G1: proxy overhead, see [G1 findings](#findings) | | |
@@ -90,10 +90,25 @@ owner-only `withdraw`.
    during `forge script` simulation. Retrying a simulation is safe; retrying a broadcast is not (check `cast nonce`
    first).
 
-### Still to do for G1
+### G1 (i) + (iii): dynamic subscribe and `Baseline` delivery (2 Dec 2026)
 
-- (i) + (iii): `watch(tokenX)` on Base Sepolia, then `BaselineReporter.report(tokenX, 40245)` on Ethereum Sepolia, and
-  check `G1Receiver.baselines(tokenX)`. Needs an OApp token on Ethereum Sepolia (DemoOFT from G2).
+Token X: `DemoOFT` on Ethereum Sepolia, `0x8001E313bc10119856AbF33701574cd79800f810` (from G2).
+
+| Step | Chain | Tx | Block timestamp |
+|---|---|---|---|
+| `watch(DemoOFT)` emits `Watch` | Base Sepolia | `0xbec9f63c7f10246f62d9ee7e5e083cfb501b398d2f97abbf3209ac749581f117` | 1796181966 |
+| reactive tx: `react()` subscribes to `Baseline` (topic1 = token), emits `Subscribed` (G1 i) | Lasna | `0xd90e820455404f083a502dee4f4950d83881e78503514ae3479894590ddeb308` | 1796181965 |
+| `BaselineReporter.report(DemoOFT, 40245)` emits `Baseline` | Ethereum Sepolia | `0xd8d7f85dee2c77e1c453dfc7653481d239297907988f0c1031fefa80b6434147` | 1796182008 |
+| reactive tx: `react()` requests `onBaseline` and unsubscribes (`CallbackRequested`, `Unsubscribed`) (G1 iii) | Lasna | `0xffa7d82b9646454687968acbfa4c40f5881ae1f31336b7ead0108165c5ce028f` | 1796182008 |
+| callback `onBaseline` emits `BaselineReceived` | Base Sepolia | `0x68cae012e1ff2629c886cd1a9009bdd8bef594e0f08b7210f8ad2c6cb011d731` | 1796182010 |
+
+[Fact: on-chain read after the callback] `G1Receiver.baselines(DemoOFT)` = (40245, peer `0x…8001e313bc10119856abf33701574cd79800f810`,
+delegate `0x0BbF1c9aEB3930dEb3B0a58501595aBC750c160C`, true): the Ethereum Sepolia token's peer for Base is the Base
+`DemoOFT` and its delegate is the deployer, read on-chain by the reporter.
+
+Timing (n = 1, block timestamps, `scripts/latency.sh`): `report` on Ethereum Sepolia to the callback on Base Sepolia
+2 s. The Lasna block of the subscribe tx is 1 s *earlier* than the Base `watch` block, which shows the clock
+difference between chains; cross-chain values are accurate to about ±1 s.
 
 ### G1 (iv): `DelegateSet` frequency on the testnet endpoints (1 Dec 2026)
 

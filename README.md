@@ -100,6 +100,25 @@ LOCAL_OFT=0x... DST_EID=40245 AMOUNT_TOKENS=100 \
   --skip-simulation
 ```
 
+## Drill: hijack a peer and fire a fake mint (testnet, drill only)
+
+All roles are played by the team (or the judge). `AttackerPeer` is labeled drill-only in code. Scenario (b) shown; for
+scenario (a) swap the chains.
+
+```sh
+cd contracts
+# 1. Chain X: deploy the attacker (owner = signer). Ethereum Sepolia needs --skip-simulation.
+forge script script/DeployAttackerPeer.s.sol --rpc-url $ETH_SEPOLIA_RPC_URL --private-key $PRIVATE_KEY --broadcast   --skip-simulation
+# 2. Chain X: point the attacker at the victim token on Base (WireDemoOFT works for any OApp the signer owns).
+LOCAL_OFT=<attacker> REMOTE_EID=40245 REMOTE_OFT=<DemoOFT on Base>   forge script script/WireDemoOFT.s.sol --rpc-url $ETH_SEPOLIA_RPC_URL --private-key $PRIVATE_KEY --broadcast   --skip-simulation
+# 3. Base: the hijack. The token owner switches the peer for chain X to the attacker (emits PeerSet).
+LOCAL_OFT=<DemoOFT on Base> REMOTE_EID=40161 REMOTE_OFT=<attacker>   forge script script/WireDemoOFT.s.sol --rpc-url $BASE_SEPOLIA_RPC_URL --private-key $PRIVATE_KEY --broadcast
+# 4. Chain X: fire the fake mint toward Base (AMOUNT_TOKENS in whole tokens).
+ATTACKER=<attacker> DST_EID=40245 AMOUNT_TOKENS=500000   forge script script/SendFakeMint.s.sol --rpc-url $ETH_SEPOLIA_RPC_URL --private-key $PRIVATE_KEY --broadcast   --skip-simulation
+```
+
+Restore the legitimate peer afterwards with step 3 using the real chain X token.
+
 ## G6 pool: DemoOFT/USDC on Uniswap v3 (Base Sepolia)
 
 Two scripts create and test the pool for gate G6. Both accept Base Sepolia only. Uniswap v3 is the working choice; v4 was

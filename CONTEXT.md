@@ -140,7 +140,12 @@ Not covered by `PRD.md` (decided to keep moving):
 - **Origin chain in `reason`:** F2 says to send the origin chain, the `onAlarm` signature (§8.2) has no field for it, so
   `reason` encodes both: 1 peer on Base, 2 peer on X, 3 delegate on Base, 4 delegate on X.
 - **Callback gas limit:** 1,000,000 default, owner-settable. Placeholder until G4 measures an executor batch.
-- Not measured yet: `react()` gas on Lasna (the `Registered` path makes 4 `subscribe` calls; cap 900,000).
+- **`resetRun(baseToken)`, owner only (approved by Aga, 2 Dec):** clears a stuck exit run. Reason: on Lasna, events
+  that arrive while the contract is in debt are dropped and not replayed (`docs/gates.md`, "AlarmReactive on testnet",
+  finding 2), so a lost `ExitCompleted` left the run in the alarm phase and blocked every later exit for that token. The
+  function moves no funds and keeps baselines and the S2 watch. Fund the contract generously so it is rarely needed.
+- `react()` gas on Lasna, measured 2 Dec: 322,762 (`Registered`, 4 `subscribe` calls), 201,674 (alarm), 157,874
+  (baseline), 126,214 (`Swap`), all under the 900,000 cap (`docs/gates.md`).
 
 - G1 proof and the M14 latency tool no longer rely on `getCallbacks(txHash)` (proposed by Aga, approved by Razaqi,
   27 Nov; `PRD.md` §10 and §14).

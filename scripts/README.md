@@ -32,3 +32,17 @@ bash scripts/count-delegateset.sh eth 7200 1000     # Ethereum Sepolia, about on
 ```
 
 Results are recorded in `docs/gates.md` (G1 (iv)).
+
+## `latency.sh`: latency report (M14, gate G5)
+
+Reads block timestamps for pairs of txs (origin event, then callback or delivery) and prints each latency plus n, p50,
+p95, min, and max (nearest-rank percentiles). Read-only; RPC URLs from `.env`.
+
+```sh
+# CSV, no header: label,origin_chain,origin_tx,callback_chain,callback_tx   (chain: base, eth, lasna)
+bash scripts/latency.sh runs.csv
+```
+
+Block timestamps are whole seconds, so each value is accurate to about one second. A pair on two different chains
+also includes any clock difference between them. Unknown or reverted txs are skipped and reported on stderr.
+

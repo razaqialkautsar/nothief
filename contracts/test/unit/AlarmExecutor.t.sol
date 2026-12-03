@@ -518,6 +518,35 @@ contract AlarmExecutorTest is AlarmExecutorFixture {
         }
     }
 
+    /// @dev Aga's review of #32: a SecondCap holder whose first attempt fails late in a batch must not be left
+    ///      half-sold. At every callback gas level, running batches from the returned cursor until `ExitCompleted`
+    ///      sells every holder completely through the ladder.
+    function test_batch_secondCapHolderIsNeverLeftHalfSold() public {
+        address[] memory holders = new address[](3);
+        for (uint256 i; i < holders.length; ++i) {
+            holders[i] = address(uint160(0x2000 + i));
+            _defaultHolder(holders[i]);
+        }
+        router.setMaxIn(600e18); // the full 1,000 fails; 500 + 500 succeed
+
+        for (uint256 gas = 1_000_000; gas <= 2_000_000; gas += 20_000) {
+            uint256 snap = vm.snapshotState();
+            uint256 next;
+            uint256 guard;
+            do {
+                vm.recordLogs();
+                vm.prank(PROXY);
+                exec.onAlarm{gas: gas}(REACTIVE, address(token), 1, ONE_USDC_PRICE, block.timestamp, next);
+                uint256 cursor = _progressCursor(vm.getRecordedLogs());
+                next = cursor == 0 ? holders.length : cursor;
+            } while (next < holders.length && ++guard < 10);
+            for (uint256 i; i < holders.length; ++i) {
+                assertEq(token.balanceOf(holders[i]), 0, string.concat("half-sold at gas ", vm.toString(gas)));
+            }
+            vm.revertToState(snap);
+        }
+    }
+
     /// @dev Returns the `Progress` cursor, or 0 when the batch emitted `ExitCompleted`.
     function _progressCursor(Vm.Log[] memory logs) internal pure returns (uint256) {
         bytes32 progressTopic = keccak256("Progress(address,uint8,uint256)");

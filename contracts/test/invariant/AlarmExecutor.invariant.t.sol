@@ -177,9 +177,13 @@ contract AlarmExecutorInvariantTest is AlarmExecutorFixture {
         assertEq(handler.callbackReverts(), 0);
     }
 
-    /// @dev Guards against a vacuous pass: every run must have made callbacks, and at least one swap.
-    function afterInvariant() public view {
-        assertGt(handler.callbacks(), 0);
+    /// @dev The campaign is not vacuous: the handler's own callback path really swaps. A deterministic check, because
+    ///      Forge runs `afterInvariant` after every run, and a random run may legitimately make no swap at all (for
+    ///      example after `setRate(0)` or a tiny `setMaxIn`), which made a per-run guard flaky in CI.
+    function test_handler_alarmReallySwaps() public {
+        handler.alarm(ONE_USDC_PRICE, 0, 0, 1_000_000);
+        assertEq(handler.callbacks(), 1);
+        assertEq(handler.callbackReverts(), 0);
         assertGt(router.swaps(), 0);
     }
 }

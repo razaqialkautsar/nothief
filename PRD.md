@@ -484,6 +484,9 @@ coverDebt()
 - Each holder is sold at most once per phase: `Armed` → `AlarmExited` (alarm phase) → `Done` (confirmation phase).
   `onConfirm` sells the remainder of `AlarmExited` holders with the last reference price from `onAlarm`.
 - A batch processes holders while gas allows and always processes at least one, so `Progress` always moves forward.
+  If a SecondCap holder's first attempt fails late in a batch and the later steps do not fit, nothing is sold and the
+  holder is deferred to the start of the next batch (`ExitDeferred`), so no holder is left half-sold (Aga's review
+  of #32).
   On a Base Sepolia fork, one holder's exit through the G6 pool used about 228,000 gas and an 824,000-gas callback
   (1,000,000 minus the proxy overhead) served 4 holders [Fork rehearsal, 3 Dec; G4 still measures on-chain].
 - The protection deposit stays in the contract to pay callback fees and is not refundable. There is no owner.

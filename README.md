@@ -184,6 +184,35 @@ G1 (iv), the `DelegateSet` rate on the testnet endpoints, is counted off-chain w
 `0x6ee10e9e…3981`, emitter `0x6EDCE654…f10f`) over a fixed block range on each chain. No paid subscription is needed
 for that count.
 
+## `AlarmExecutor` (Base Sepolia)
+
+`contracts/src/executor/AlarmExecutor.sol` sells registered holders' tokens to USDC when `AlarmReactive` calls
+`onAlarm` (and the remainder on `onConfirm`). Proceeds go straight to each holder's wallet. It has no owner. The exit
+ladder and price rules are in `PRD.md` §7.5 F3 and §8.2.
+
+Deploy order: `AlarmReactive` on Lasna first (a fresh one: `setExecutor` works only once), then:
+
+```sh
+cd contracts
+ALARM_REACTIVE=0x... ALARM_EXECUTOR_FUND_WEI=10000000000000000 \
+  forge script script/DeployAlarmExecutor.s.sol --rpc-url $BASE_SEPOLIA_RPC_URL --private-key $PRIVATE_KEY --broadcast
+# Then on Lasna: AlarmReactive.setExecutor(<AlarmExecutor address>), and fund both contracts.
+```
+
+A holder registers with an approval first. Prices use the `ExitMath` unit (USDC units per token unit × 1e36; the G6
+pool's 0.0001 USDC per token is `1e20`):
+
+```sh
+cast send $DEMO_OFT "approve(address,uint256)" $ALARM_EXECUTOR $(cast max-uint) --rpc-url $BASE_SEPOLIA_RPC_URL \
+  --private-key $PRIVATE_KEY
+# register(baseToken, eidX, portionBps, slippageBps, mode (0 Stop, 1 SecondCap, 2 AnyPrice), floorPrice)
+cast send $ALARM_EXECUTOR "register(address,uint32,uint16,uint16,uint8,uint256)" $DEMO_OFT 40161 10000 2000 1 \
+  50000000000000000000 --value 0.001ether --rpc-url $BASE_SEPOLIA_RPC_URL --private-key $PRIVATE_KEY
+```
+
+The fork test `test/fork/AlarmExecutor.fork.t.sol` runs a full exit through the real SwapRouter02 and the G6 pool:
+`BASE_SEPOLIA_RPC_URL=https://sepolia.base.org forge test --match-contract AlarmExecutorForkTest -vv`.
+
 ## Dependencies
 
 All versions are pinned exactly. npm versions are locked in `contracts/package-lock.json` (`contracts/.npmrc` sets

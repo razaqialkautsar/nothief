@@ -382,6 +382,15 @@ Subscription rules [Fact: Reactive docs]:
    - Failure modes chosen at registration: **Stop**, **Second cap** (default ladder above), or **Any price**.
    - `minOut` is based on the reference price. If the reference is older than the maximum age, the user's floor
      price is used instead.
+   - Exact rules (decided by Razaqi, 3 Dec 2026, implemented in `AlarmExecutor`):
+     - Amounts are fractions of the amount computed in step 3, not of the original registration.
+     - Second cap: the full amount at the user's slippage. Only if that fails: half at the user's slippage, then the
+       rest of the amount (all of it if the half failed) at 50% slippage, or the user's slippage if higher. Then stop.
+     - Stop: the first attempt only. Any price: one attempt with `minOut` 0.
+     - The floor price is a hard minimum outside Any price: `minOut` is the higher of the slippage-adjusted price
+       and the floor price, so a fresh but manipulated reference price cannot push a sale below the floor.
+     - `register` rejects a floor price of 0 unless the mode is Any price.
+     - Maximum reference age: 1 hour.
 5. Swap output goes **directly to the user's address**.
 6. Each result is logged with `ExitExecuted` or `ExitFailed`. **No revert** at callback level, because failed
    callbacks are still charged [Fact: docs].
@@ -459,17 +468,28 @@ s2Active[chainId][token]            -> (srcEid, expiry)
 - Callback cost is charged to this contract in Base Sepolia ETH [Fact: docs]. It is funded by user protection
   deposits (business model, Section 13). The exact payment mechanics are verified at G4 [Assumption].
 
-Functions (proposal):
+Functions (as implemented, 3 Dec 2026; the boundary with `AlarmReactive` is `IAlarmExecutor`):
 ```
-register(baseToken, tokenX, eidBase, eidX, portionBps, slippageBps, failureMode, floorPrice) payable
-updateSettings(...)
-unregister(token)
+register(baseToken, eidX, portionBps, slippageBps, failureMode, floorPrice) payable
+updateSettings(baseToken, portionBps, slippageBps, failureMode, floorPrice)   // also re-arms after an exit
+unregister(baseToken)
 onAlarm(address rvm, address token, uint8 reason, uint256 refPrice, uint256 refTs, uint256 cursor)  // callback
 onConfirm(address rvm, address token, uint256 cursor)                                               // callback
 coverDebt()
 ```
 
-Events (proposal): `Registered`, `Unregistered`, `ExitExecuted`, `ExitFailed`, `Progress`, `ExitCompleted`.
+- `register` has no `tokenX` or `eidBase`: the chain-X token comes from `baseToken.peers(eidX)` read on-chain, and
+  `eidBase` is fixed at deploy (Aga's proposal, 1 Dec). The first registration of a token fixes its pool (from the
+  Uniswap v3 factory at the deploy-time fee tier, never from user input) and its `eidX`.
+- Each holder is sold at most once per phase: `Armed` → `AlarmExited` (alarm phase) → `Done` (confirmation phase).
+  `onConfirm` sells the remainder of `AlarmExited` holders with the last reference price from `onAlarm`.
+- A batch processes holders while gas allows and always processes at least one, so `Progress` always moves forward.
+  On a Base Sepolia fork, one holder's exit through the G6 pool used about 228,000 gas and an 824,000-gas callback
+  (1,000,000 minus the proxy overhead) served 4 holders [Fork rehearsal, 3 Dec; G4 still measures on-chain].
+- The protection deposit stays in the contract to pay callback fees and is not refundable. There is no owner.
+
+Events: `Registered`, `Progress`, `ExitCompleted` (`IAlarmExecutor`), `SettingsUpdated`, `Unregistered`,
+`DepositReceived`, `AlarmReceived`, `ConfirmReceived`, `ExitExecuted`, `ExitFailed`, `ExitSkipped`, `ExitOutOfGas`.
 
 **Invariants (each must have a Foundry invariant or fuzz test):**
 1. Exit proceeds are only ever sent to the address of the user whose tokens were sold.

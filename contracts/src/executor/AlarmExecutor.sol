@@ -160,6 +160,9 @@ contract AlarmExecutor is IAlarmExecutor, AbstractCallback, ReentrancyGuard {
     );
     /// @notice Nothing to sell: zero balance or zero allowance at callback time.
     event ExitSkipped(address indexed baseToken, address indexed user, uint8 phase);
+    /// @notice The first attempt failed late in a batch and the later ladder steps did not fit: nothing was sold, and
+    ///         the holder is processed first in the next batch.
+    event ExitDeferred(address indexed baseToken, address indexed user, uint8 phase);
     /// @notice The batch had no gas left for the next ladder step of this holder.
     event ExitOutOfGas(address indexed baseToken, address indexed user, uint8 phase, uint8 step);
 
@@ -407,7 +410,8 @@ contract AlarmExecutor is IAlarmExecutor, AbstractCallback, ReentrancyGuard {
         uint256 i = cursor;
         while (i < len) {
             if (i > cursor && gasleft() < GAS_PER_ATTEMPT) break;
-            _processUser(token, list[i], phase, refPrice, refTs);
+            // A deferred holder stays at `i`: the next batch starts with it, with the full callback gas.
+            if (_processUser(token, list[i], phase, refPrice, refTs, i > cursor)) break;
             unchecked {
                 ++i;
             }
@@ -416,13 +420,19 @@ contract AlarmExecutor is IAlarmExecutor, AbstractCallback, ReentrancyGuard {
         else emit ExitCompleted(token, phase);
     }
 
-    function _processUser(address token, address user, uint8 phase, uint256 refPrice, uint256 refTs) private {
+    /// @param canDefer False for the first holder of a batch, which is never deferred, so every batch moves forward.
+    /// @return deferred True when the holder was put back to be processed first in the next batch.
+    function _processUser(address token, address user, uint8 phase, uint256 refPrice, uint256 refTs, bool canDefer)
+        private
+        returns (bool deferred)
+    {
         Position storage p = positions[token][user];
+        Status before = p.status;
         if (phase == PHASE_ALARM) {
-            if (p.status != Status.Armed) return;
+            if (before != Status.Armed) return false;
             p.status = Status.AlarmExited;
         } else {
-            if (p.status != Status.AlarmExited) return;
+            if (before != Status.AlarmExited) return false;
             p.status = Status.Done;
         }
 
@@ -430,25 +440,36 @@ contract AlarmExecutor is IAlarmExecutor, AbstractCallback, ReentrancyGuard {
         uint256 amount = ExitMath.exitAmount(_balanceOf(token, user), _allowanceOf(token, user), portion);
         if (amount == 0) {
             emit ExitSkipped(token, user, phase);
-            return;
+            return false;
         }
 
         (uint256 price,) = ExitMath.effectivePrice(refPrice, refTs, p.floorPrice, MAX_REF_AGE, block.timestamp);
         ExitOrder memory o = ExitOrder({
             token: token, user: user, phase: phase, price: price, floorPrice: p.floorPrice, slippageBps: p.slippageBps
         });
-        _ladder(o, p.mode, amount);
+        deferred = _ladder(o, p.mode, amount, canDefer);
+        if (deferred) p.status = before;
     }
 
     /// @dev PRD.md F3 step 4. SecondCap: the full amount; if that fails, half; then the rest of the amount at
     ///      `SECOND_CAP_SLIPPAGE_BPS`; then stop. The total attempted never exceeds `amount`.
-    function _ladder(ExitOrder memory o, FailureMode mode, uint256 amount) private {
+    ///      When the first attempt fails and the gas left cannot cover both later steps, the holder is deferred (if
+    ///      allowed) before anything is sold, so the next batch runs the whole ladder instead of leaving it half done.
+    /// @return deferred True when the holder was deferred.
+    function _ladder(ExitOrder memory o, FailureMode mode, uint256 amount, bool canDefer)
+        private
+        returns (bool deferred)
+    {
         if (mode == FailureMode.AnyPrice) {
             _attempt(o, STEP_FULL, amount, 0);
-            return;
+            return false;
         }
-        if (_attempt(o, STEP_FULL, amount, _minOut(o, amount, o.slippageBps))) return;
-        if (mode == FailureMode.Stop) return;
+        if (_attempt(o, STEP_FULL, amount, _minOut(o, amount, o.slippageBps))) return false;
+        if (mode == FailureMode.Stop) return false;
+        if (canDefer && gasleft() < 2 * GAS_PER_ATTEMPT) {
+            emit ExitDeferred(o.token, o.user, o.phase);
+            return true;
+        }
 
         uint256 sold;
         uint256 half = amount / 2;

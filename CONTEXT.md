@@ -91,7 +91,7 @@ params (sender, recipient).
 | 6 | **G6:** create and seed the DemoOFT/USDC pool on Base Sepolia, swap | Razaqi | Scripts ready, waits for wallets | Swap works; `Swap` event format noted |
 | 7 | Dashboard skeleton with wallet connect and network guard | Bayu | Merged (#22). Open: meaning of `reserves()`, 1-of-N DVN rule | Runs locally, testnet only |
 | 8 | Branding draft, video outline, judge guide outline | Raka | Landing page merged (#20); drafts not in repo yet | Drafts in `docs/` |
-| 9 | `AlarmReactive` | Aga | Not started; interface agreed (§5), price conversion open | Compiles, tested, reviewed by Razaqi |
+| 9 | `AlarmReactive` | Aga | Written 1 Dec with unit tests (`feat/alarm-reactive`); choices to review in §5. Not deployed | Compiles, tested, reviewed by Razaqi |
 | 10 | `AlarmExecutor` (ladder, registration, callbacks, invariant tests) | Razaqi | Not started; needs the ladder and B5 decisions (§5) | All five invariants in `PRD.md` §8.2 tested |
 
 **Stop rule:** if G2 fails in both directions, stop and tell the team. The fallback is the Backstop idea
@@ -118,6 +118,40 @@ Interface between `AlarmReactive` and `AlarmExecutor`, agreed by Aga on 26 Nov (
   must include the proxy overhead (§2).
 - `Baseline` decoding in `react()`: the delegate is decoded as a `uint256` word, then truncated, so dirty upper bits
   cannot make `react()` revert.
+
+`AlarmReactive` choices made by Aga on 1 Dec while writing it (branch `feat/alarm-reactive`). The full event and
+callback layout is in `contracts/src/interfaces/IAlarmExecutor.sol`. Razaqi to review; `PRD.md` is updated once the team
+agrees.
+
+Different from what `PRD.md` says (made without asking first; kept, open for the team to reverse):
+- **S2 unsubscribe:** after the first matching `OFTReceived`, not on `ExitCompleted` (`PRD.md` §18 item 6). Reason: in
+  ordering A the alarm exit can finish before the fake message arrives; unsubscribing on `ExitCompleted` would drop S2
+  before it can fire. One confirmation per alarm is all F4 needs, and it caps lREACT spent on attacker-sent messages.
+- **`Swap` subscription:** added per token when its first `Registered` arrives, with the pool address taken from that
+  event, not static at deploy (`PRD.md` §7.4). Reason: each registered token has its own pool, so a static subscription
+  would need a redeploy per token.
+- **Chain-X token:** derived from `peerBase` (the Base token's peer for `eidX`, read on-chain by the executor) instead
+  of the `tokenX` the user passes to `register` (F1 step 3). Reason: `CLAUDE.md` §5 says baselines are read on-chain,
+  never taken from user input; a user-supplied `tokenX` would let anyone point monitoring at the wrong contract.
+  `register` can keep the argument; `AlarmReactive` does not use it.
+- **`Progress` and `ExitCompleted` carry a `phase`** (1 = alarm, 2 = confirm) beyond `Progress(token, cursor)`
+  (`PRD.md` §7.4). Reason: `AlarmReactive` must know whether the next batch is `onAlarm` or `onConfirm`.
+
+Not covered by `PRD.md` (decided to keep moving):
+- **`Registered` layout:** `(user indexed, baseToken indexed, eidBase, eidX, pool, peerBase, delegateBase)`. Only the
+  first registration of a token sets its pair; later ones with other EIDs are ignored (first wins). Limitation: someone
+  registering a real token first with another wired EID would pick the pair. Harmless for our own `DemoOFT`.
+- **One exit run per token:** an alarm during an active run only updates the baseline. Reason: a parallel run from
+  cursor 0 would sell a partial-portion user twice. A confirmation during the alarm phase waits and starts after it.
+- **Origin chain in `reason`:** F2 says to send the origin chain, the `onAlarm` signature (§8.2) has no field for it, so
+  `reason` encodes both: 1 peer on Base, 2 peer on X, 3 delegate on Base, 4 delegate on X.
+- **Callback gas limit:** 1,000,000 default, owner-settable. Placeholder until G4 measures an executor batch.
+- **`resetRun(baseToken)`, owner only (approved by Aga, 2 Dec):** clears a stuck exit run. Reason: on Lasna, events
+  that arrive while the contract is in debt are dropped and not replayed (`docs/gates.md`, "AlarmReactive on testnet",
+  finding 2), so a lost `ExitCompleted` left the run in the alarm phase and blocked every later exit for that token. The
+  function moves no funds and keeps baselines and the S2 watch. Fund the contract generously so it is rarely needed.
+- `react()` gas on Lasna, measured 2 Dec: 322,762 (`Registered`, 4 `subscribe` calls), 201,674 (alarm), 157,874
+  (baseline), 126,214 (`Swap`), all under the 900,000 cap (`docs/gates.md`).
 
 - G1 proof and the M14 latency tool no longer rely on `getCallbacks(txHash)` (proposed by Aga, approved by Razaqi,
   27 Nov; `PRD.md` §10 and §14).

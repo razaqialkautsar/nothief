@@ -3,6 +3,12 @@
   "contracts": {
     "G1Receiver": {
       "address": "0xb5d279B63f40c3E0e24B53F058564658CFd90414"
+    },
+    "DemoOFT": {
+      "address": "0x8001E313bc10119856AbF33701574cd79800f810"
+    },
+    "UniswapV3Pool_DemoOFT_USDC_3000": {
+      "address": "0x467FfbF78682C91289FF152Ff776e732b115b59B"
     }
   }
 }

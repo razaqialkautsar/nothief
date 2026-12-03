@@ -3,6 +3,9 @@
   "contracts": {
     "BaselineReporter": {
       "address": "0xa8d533CC18c07663c385b7FBbe64D82b86D7d7AD"
+    },
+    "DemoOFT": {
+      "address": "0x8001E313bc10119856AbF33701574cd79800f810"
     }
   }
 }

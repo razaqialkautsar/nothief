@@ -196,3 +196,102 @@ off-chain with the same formula, not run on-chain].
 
 Getting USDC by swap instead of the Circle faucet: the faucet needs a browser and captcha. A testnet ETH → USDC swap in
 an existing Uniswap pool works without it.
+
+## AlarmReactive on testnet (2 Dec 2026)
+
+First run of `AlarmReactive` on Lasna. `AlarmExecutor` does not exist yet, so the executor is `AlarmProbe`
+(`src/gates/AlarmProbe.sol`, gate only): it emits the `IAlarmExecutor` events, receives `onAlarm`/`onConfirm`, holds no
+user funds and swaps nothing. That `AlarmReactive` deployment is bound to the probe (`setExecutor` runs once), so the real
+executor needs a fresh `AlarmReactive`. All roles are played by the team (drill).
+
+Contracts: `AlarmReactive` `0x8633690B932B418210ae101574Da817BcEf2404F` (Lasna, funded 0.1 lREACT), `AlarmProbe`
+`0xc52e3a55e34aD13f13597C79eE3fe37A837bfe37` (Base Sepolia, 0.002 ETH), `AttackerPeer` (drill only)
+`0xd38884EE5a46E17Ec5861CE1fE9923d0398c98c9` (Ethereum Sepolia). Token: `DemoOFT` and pool from G2/G6.
+
+| Step | Chain | Tx | Block timestamp | Reactive tx gas used |
+|---|---|---|---|---|
+| Deploy `AlarmReactive` (`--legacy --with-gas-price 112 gwei`) | Lasna | `0x68065b21a52696e8f722f58b1524491380ed078a29666d2a23719d62a08459a1` | | |
+| Deploy `AlarmProbe` | Base Sepolia | `0x0111f0e139058446d81e39f95ebf3cf776a2b06f43cf000a74bc6405d8362c62` | | |
+| `setExecutor(probe)`: 5 static subscriptions (77,721 gas) | Lasna | `0x63a50680396a996dbac1185d32dd2c01941d515eaa69a3122f649da21980e72d` | | |
+| `register(DemoOFT, 40245, 40161, pool)` emits `Registered` | Base Sepolia | `0x06a0a335ea9864956295e29d88d5fc30622b6c6f3719669422bc7dbce713ec17` | | |
+| reactive: `TokenTracked`, 4 dynamic `subscribe` (PeerSet × 2, Swap, Baseline), Base peer and delegate baselines | Lasna | `0x2ddb7d118231b6654bc10e17eae03c0892d7ce48c80e4e44cb8b9169fc7fc135` | | **322,762** |
+| `BaselineReporter.report(DemoOFT, 40245)` | Ethereum Sepolia | `0x6ea4ec5d6b8f75d8875200947362c1addef99fa05a3cb49eaa7b993e0824ad29` | | |
+| reactive: chain X peer and delegate baselines, unsubscribe `Baseline` | Lasna | `0xe6d2c13f23c253d4033a431aa2ad5bf9e04cd27d2330283517aeacca0d00fe5b` | | **157,874** |
+| Swap 100 DEMO in the pool | Base Sepolia | `0xeb1d6ca2cc436203c68b64e6a9329e4cf88e8cbd9cc10fb56ff63456e42feb7f` | | |
+| reactive: `RefPriceUpdated` (9.78e19 = 0.0000978 USDC per DEMO) | Lasna | `0xd9c5b81ead95487a0d5424da5cd9ef4eb7ba178a6e5ec30ae9e058ae81986b65` | | **126,214** |
+| Deploy `AttackerPeer`; `setPeer(40245, DemoOFT)` (the first try ran out of gas at 100,000: `0x85e6d097…1276a23`; 129,535 used) | Ethereum Sepolia | `0xbd211cd6e07589631b371db2d70e76533fc114de2dac316e4402733ec52f1d9a`, `0x4010209442cf4040aa38bc87a164876939b5d187286d0a00e311f0d28a7aacd2` | | |
+| **Hijack:** Base `DemoOFT.setPeer(40161, AttackerPeer)` emits `PeerSet` | Base Sepolia | `0x78484d3b12d5da0495975f7f2fb1d260fb070652fc0fd0f8d2e833133cc45d3e` | 1796182914 | |
+| reactive: `PeerBaselineSet`, `Alarm(reason 1, exitStarted)`, `S2Armed`, `CallbackRequested(onAlarm)` | Lasna | `0xea94d6831d64ecb5d6d63fc5a4d86e81f91db7cd23d088d9139d826cef0b7866` | 1796182913 | **201,674** |
+| callback `onAlarm(reason 1, refPrice 9.78e19, refTs 1796182748, cursor 0)`; probe emits `ExitCompleted(1)` | Base Sepolia | `0x6e698e6794a016f3230a564cb0ba88673577e71bf60c9b2f70e756e8ff0ffeab` | 1796182915 | |
+| Fake mint 500,000 DEMO toward Base | Ethereum Sepolia | `0x56f7c9ec3ecc2f115bf5443498814f124c26574c3bb6768c1934eac4cc655fae` | 1796182968 | |
+| `OFTReceived` from EID 40161: 500,000 fake DEMO minted to the holder | Base Sepolia | `0x291464937a7610cfc72c5060198fd01695e492702c5dad2fcc42d57a5cdf687d` | 1796183068 | none (see finding 2) |
+
+**Results [Fact: the txs above]:**
+- S1 works end to end: the peer hijack on Base reached `onAlarm` on Base **1 s** later (block timestamps, n = 1), with
+  the correct reason and the pool reference price.
+- `react()` stays far under the 900,000 reactive-tx cap on every path run: 322,762 (`Registered`, the heaviest),
+  201,674 (alarm), 157,874 (baseline), 126,214 (`Swap`).
+- The fake mint took 100 s from Ethereum Sepolia to Base (LayerZero delivery).
+
+**Findings:**
+1. **A reactive tx costs about 0.013–0.032 lREACT** (gas used × 100 gwei Lasna base fee). Four reactive txs plus the
+   callback charges used up the 0.1 lREACT funding: after the alarm, `debt()` was 22,785,300,000,000,000 wei against a
+   balance of 15,766,900,000,000,000. [Inference] Funding for the judging window must be several lREACT, not 0.1.
+2. **Events that arrive while the contract is in debt are dropped, not replayed.** `ExitCompleted` (1796182915),
+   `OFTReceived` from the fake mint (1796183068), and a swap (`0x9930e02b…25575355`, 1796183251) produced no reactive
+   tx. After `depositTo` cleared the debt (`0xd2d47c17f66e0e7f042ebd34645c5154e5063d23cefbacb81d9d2cf4423c96c2`,
+   1796183372, 0.25 lREACT; debt 0, reserves 0.2272 lREACT), none of them was processed in the next ~5 minutes.
+   Effect: `exitRun(DemoOFT)` stayed in the alarm phase, so this deployment ignores new exits for that token, and S2
+   never ran. Fix: owner-only `resetRun` in `AlarmReactive` (decided 2 Dec, see `CONTEXT.md` §5), and fund generously.
+3. Lasna deploys: forge's default fee (2 × base fee) made the upfront cost 0.85 lREACT for a 3.76M-gas deploy. A fixed
+   legacy gas price of 112 gwei cut the upfront amount to what the deploy really costs (~0.42 lREACT).
+4. `G1Reactive.withdraw(0.45 lREACT)` reverted although `eth_getBalance` showed 0.46; 0.4 worked
+   (`0x1e3793c6d1ff7de7e4f0878d987fb09831b8732d3c32fd04e05980d77b8ba249`). Afterwards the balance was 0.0306, so part
+   of the reported balance was already owed for earlier reactive txs.
+
+S2 was then proven on a second, funded deployment with `resetRun` (next section).
+
+### Run 2: full S1 + S2 loop, scenario (b), ordering A (2 Dec 2026)
+
+Second deployment, from `gate/alarm-probe` (includes `resetRun`): `AlarmReactive` v2
+`0xF9c3497723FC30980E975f6B4e39DBc5B490e209` (Lasna, funded 0.6 lREACT), `AlarmProbe` v2
+`0x4D9717Bb909Fa8eAd509a6a5d58580cDe4a3e7Bb` (Base Sepolia, 0.0015 ETH). Same `DemoOFT`, pool and `AttackerPeer`.
+lREACT came from the Reactive faucet: 0.012 Sepolia ETH → 1.2 lREACT
+(`0x88d7f4b2415b414ae4f9ec2224cb56573861ba037cf9e41eec9b34ea7b5567b2`, Ethereum Sepolia). Before the run, the Base
+`DemoOFT` peer for 40161 was restored to the real Ethereum Sepolia token
+(`0xfdf50dee8c5492ec00d75c1df5279b575cae925e9ad10aec7986070a5ee82cc8`).
+
+| Step | Chain | Tx | Block timestamp | Reactive tx gas used |
+|---|---|---|---|---|
+| Deploy `AlarmReactive` v2 | Lasna | `0xd7b02b7114a9bd2d4149ae6b464c1590778b69627ae7f6660ceb0bfe45933861` | | |
+| Deploy `AlarmProbe` v2 | Base Sepolia | `0x663332a09c3ebe33c3511b15703d4521ab76ec663c811557daa86d69b192b9eb` | | |
+| `setExecutor` (5 static subscriptions) | Lasna | `0xebcd8df8699b54f8d3e2e9bc154fabd5d2b798c2d7d97db70c8971ceb86acef1` | 1796184438 | 77,721 |
+| `register` → reactive: `TokenTracked`, 4 subscriptions, Base baselines | Base Sepolia → Lasna | `0x15d5da90e9fa650aeb01c541950e9e38e977097b227872bb3d58d398169f5495` → `0xdc855715a0b2b64c1f215a4aeeafe1ba8f44be729740000f0ec895b7ce488de9` | 1796184455 | 322,752 |
+| `report` → reactive: chain X baselines, unsubscribe `Baseline` | Ethereum Sepolia → Lasna | `0x87bfafe69d6901310cc391726c2754dfb35db286b8ca44c94a763d61a493c2e6` → `0xa885335c4026fb48b6bf1870042007c9bdb1915dfe031dce74a254892f1358cb` | 1796184480 | 157,864 |
+| Swap 50 DEMO → reactive: `RefPriceUpdated` (9.77e19) | Base Sepolia → Lasna | `0xc39e77d92bf02d20ae28416c5b89c47d3df1f58ab283def580b74b21b0d2dee6` → `0xa597ec5568ab65495f6f408d681380816616d7301e1a6c7e3398b86028cb21f0` | 1796184497 | 126,192 |
+| **Hijack:** Base `setPeer(40161, AttackerPeer)` | Base Sepolia | `0x643a9ab77344fbd34d230d081645cb5bea1576f0a8a3e842435870d9d26cf021` | **1796184557** | |
+| reactive: `Alarm` (reason 1), `S2Armed`, `CallbackRequested(onAlarm)` | Lasna | `0xa8f2f6df67ca73e6dcd1f2b7b8773406adf52d6d5ed56407e4b65a6bd0be45b7` | 1796184557 | 187,776 |
+| callback `onAlarm`; probe emits `ExitCompleted(1)` | Base Sepolia | `0x903dfff3c991a4f2e25c53540a721bf787dc75c2b2dd0b2d019d987420c93269` | **1796184558** | |
+| reactive: `ExitRunEnded(1)`, run back to idle | Lasna | `0xc5259f3642ada29da776bcf8eeac55f684d624bdf80b9605266aec6dd513d867` | 1796184558 | 80,596 |
+| Fake mint 500,000 DEMO toward Base | Ethereum Sepolia | `0xb9b39c04c2a1396b86bb0e909addfb801a3beb77b61b156698db70f61188dd13` | 1796184588 | |
+| `OFTReceived` from EID 40161 (fake tokens minted) | Base Sepolia | `0xd54dd60a9210af57c4f77bebab6ae6e30f6c201fb29bba2eba53a2865d3c735e` | **1796184670** | |
+| reactive: unsubscribe S2, `S2Confirmed`, `CallbackRequested(onConfirm)` | Lasna | `0x7b2c4362a1c5f608f924873b2fc0ed9a88c6dfe533e640b4cd1d2e0513892baf` | 1796184669 | 115,162 |
+| callback `onConfirm`; probe emits `ExitCompleted(2)` | Base Sepolia | `0xa6738616275f4587b2dec385da4976c86ac212c2abd511281f4abc362db882fd` | **1796184671** | |
+| reactive: `ExitRunEnded(2)`, run back to idle | Lasna | `0xda909730e3d1709ef8e928587934d098dfbe2b59d125074427bf3b71fc8b3e26` | 1796184670 | 80,474 |
+
+**Results [Fact: the txs above]:**
+- **S1:** hijack → `onAlarm` on Base in **1 s**. **S2:** fake mint lands (`OFTReceived`) → `onConfirm` on Base in
+  **1 s**. Both from Base block timestamps (n = 1 each).
+- **The keeperless loop closes on its own:** `ExitCompleted` from each callback reached `react()` and ended the phase;
+  `exitRun(DemoOFT)` read `(0, 1, false)` (idle) afterwards. No script or keeper acted between the steps.
+- Ordering A on testnet: the fake tokens arrived 113 s after the hijack (LayerZero delivery). The alarm-phase exit
+  was requested 112 s before the fake tokens existed.
+- Cost: 8 reactive txs used 0.135 lREACT (0.6 → 0.4647; debt 0), about 0.017 lREACT per reactive tx on average.
+  Max `react()` gas 322,752.
+
+Not covered by this run: the real executor's swaps (`AlarmExecutor` does not exist yet), the `Progress` batch loop
+with real batches (proven with G1 contracts only), and ordering B.
+
+Note: restoring the real peer after the drill (`0x552cadae1521642b278aa516ee269acf386847f31ce0de71308f84f4e9e17f4d`)
+is itself a peer change, so it raises a new alarm. This is the false-alarm and re-entry case (M12 3d).
+

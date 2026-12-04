@@ -34,6 +34,6 @@ GriffinAI data, The Sandbox data, scenario (b), scenario (a), false alarm and re
 
 - Language, voice-over, who speaks, recording and editing tools, video hosting: team decision (see `CONTEXT.md` gaps).
 - Segment 2:05-2:40 waits for G5. Segment 1:30-2:05 waits for the full loop and the Yala check.
-- Yala: the post-mortem could not be read on 4 Dec (HTTP 522). Figures conflict. See `docs/claim-review.md` row Y1.
+- Yala: use only the facts in Yala's official X post (https://x.com/yalaorg/status/1990433626136404267). Do not show the 120M or 7.7M figures. See `docs/claim-review.md` row Y1.
 - Drill (delegate) shows only the signal, not The Sandbox `approveAndCall` bug (`PRD.md` §7.6).
 - Do not claim personal use of OFT tokens (`PRD.md` §4.4).

@@ -31,18 +31,19 @@ The landing page is the reference. Bayu builds the dashboard from these tokens.
   (licence to check first).
 - The hero wordmark "nothief" is an SVG image. The nav logo is Poppins text.
 
-## Status colours (open decision)
+## Status colours (decided, 4 Dec 2026)
 
-The dashboard needs status states (protected, attention, alarm, drill). The landing page has none of them yet.
+Use only the three tokens above. No green or red is added.
 
-| State | Proposal | Status |
+| State | Look | Contrast |
 |---|---|---|
-| Protected | Use the existing tokens, for example `ink` with a `alarm` marker | Open |
-| Attention and alarm | `alarm` (`#EA7600`) | Open |
-| Drill | Visible text label "DRILL", never colour alone | Copy in `docs/ui-copy.md` |
+| Protected | Text in `ink` with the word "Protected" and a check mark. No fill colour | Pass |
+| Attention | Marker in `alarm` (a bar or dot), text in `ink` | Pass (the marker is not text) |
+| Alarm or failed | `alarm` fill with `ink` text | `ink` on `alarm` 7.09:1, pass |
+| Drill | Text label "DRILL" with a thin outline. Never colour alone | Pass |
 
-Team decision: either reuse the three tokens for status, or add green and red as new tokens with their source. Adding
-new colours needs a source in code, as the landing does for chain colours.
+Rules: every state has a word, so colour is never the only signal. Do not put `alarm` text on `paper`: it is
+2.96:1 and fails.
 
 ## Contrast (must fix before the dashboard ships)
 

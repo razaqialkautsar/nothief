@@ -1,9 +1,9 @@
 # Branding draft and brand kit
 
-Status: DRAFT. Not final. Owner: Raka. Handoff target: Bayu (dashboard). Source: `PRD.md` §15, §9.
+Status: DRAFT. Owner: Raka. Handoff target: Bayu (dashboard). Source: `PRD.md` §15, §9, and the colours and fonts in
+`app/src/app/globals.css` (the live landing page).
 
-All items below are proposals [Opinion]. The team decides. The name nothief is final (team, 25 Nov).
-Open: is the name final? (`.context` gap 2). Proposed lock date: 24 Nov, so the dashboard can use it from 25 Nov.
+The name nothief is final (team, 25 Nov).
 
 ## Positioning
 
@@ -15,39 +15,51 @@ Open: is the name final? (`.context` gap 2). Proposed lock date: 24 Nov, so the 
   evidence from two incidents (`PRD.md` §4.5; gallery check is limited).
 - Tone: calm, factual, no hype. Drills are always labeled as drills.
 
-## Brand kit for Bayu (to fill after the team approves)
+## Brand kit (from the built landing page)
 
-| Item | Proposal | Status |
+The landing page is the reference. Bayu builds the dashboard from these tokens.
+
+| Token | Hex | Role |
 |---|---|---|
-| Logo | Alarm bell or signal mark, one color, works at 16 px and on dark backgrounds | Not made |
-| Palette | Dark neutral background, one alert accent (amber), one safe accent (green), one danger color (red) | Hex values not chosen |
-| Status colors | Protected = green, Attention = amber, Alarm or failed = red, Drill = distinct label color | Not chosen |
-| Typography | One sans-serif for UI, one monospace for addresses and hashes. Free fonts only | Fonts not chosen |
-| Drill label | Visible "DRILL (testnet, played by the team)" badge on every drill item | Copy in `docs/ui-copy.md` |
+| `ink` | `#000000` | Dark sections, text on light sections |
+| `paper` | `#FFFFFF` | Light sections, text on dark sections, 1 px lines |
+| `alarm` | `#EA7600` | Primary action, alarm, progress, active marker |
 
-Rules from the project:
+- Typeface: Poppins for everything (weights 400 to 700). Headings use weight 700 with letter-spacing -0.02em.
+- Chain brand colours (Base, Ethereum, Reactive) are kept as brand colours on the landing, each with its source in code.
+- Coolvetica is named for the hero tagline but is not bundled. The tagline falls back to Poppins until it is bundled
+  (licence to check first).
+- The hero wordmark "nothief" is an SVG image. The nav logo is Poppins text.
+
+## Status colours (open decision)
+
+The dashboard needs status states (protected, attention, alarm, drill). The landing page has none of them yet.
+
+| State | Proposal | Status |
+|---|---|---|
+| Protected | Use the existing tokens, for example `ink` with a `alarm` marker | Open |
+| Attention and alarm | `alarm` (`#EA7600`) | Open |
+| Drill | Visible text label "DRILL", never colour alone | Copy in `docs/ui-copy.md` |
+
+Team decision: either reuse the three tokens for status, or add green and red as new tokens with their source. Adding
+new colours needs a source in code, as the landing does for chain colours.
+
+## Contrast (must fix before the dashboard ships)
+
+- `paper` on Base blue `#0000FF`: 8.59:1 (pass). `paper/60` on Base blue: 3.42:1 (fail for small text).
+- `paper` on Ethereum blue `#627EEA`: 3.69:1 (fail for normal text).
+- `alarm` on `paper`: 2.96:1 (fail for large text, needs 3:1).
+
+Fix options are in `app/` and owned by Bayu. Do not use these pairs for small text on the dashboard.
+
+## Rules from the project
+
 - No mock data in any brand asset that looks like real dashboard data (`CLAUDE.md` §2.3).
 - Repo license is MIT. Use only assets and fonts that allow redistribution.
 
 ## Next steps
 
-1. Team confirms the name.
-2. Choose palette and fonts, record hex values here.
+1. Team confirms the name (done, 25 Nov) and the status colour decision above.
+2. Bayu fixes the contrast pairs or confirms the fix.
 3. Make the logo and a thumbnail for the video and BUIDL page.
 4. Send this file to Bayu.
-
-## Decision needed: palette and font (conflict with the built landing page)
-
-The landing page already in `app/` uses a different palette and font from the proposal above:
-
-- Colours: black `#000000` (ink), white `#FFFFFF` (paper), orange `#EA7600` (alarm), defined in `app/src/app/globals.css`.
-  The landing has no green, amber or red status colours.
-- Font: Poppins (`next/font/google`). Coolvetica is referenced for the hero tagline but not bundled.
-
-Team decision, one of:
-1. Keep the landing palette and font. Then update the proposal table above to match, and Bayu builds the dashboard
-   from the same tokens.
-2. Keep the proposal (dark neutral, amber, green, red). Then the landing needs a rework before submission.
-
-Until the team picks one, the dashboard must not invent a third set. Owner of the decision: the team, Raka prepares
-the options.

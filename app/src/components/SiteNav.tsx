@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import { LINKS, NAV } from "@/lib/links";
 import { Cta } from "./Cta";
+import { Wordmark } from "./Wordmark";
 
 /** In-page sections the nav marks as active while they are on screen. */
 const SECTIONS = NAV.filter((item) => item.href.startsWith("#")).map((item) => item.href.slice(1));
@@ -61,10 +62,10 @@ export function SiteNav() {
     <nav
       aria-label="Main"
       data-compact={compact || undefined}
-      className="fixed left-1/2 top-0 z-50 flex h-[55px] w-[calc(100%-2rem)] -translate-x-1/2 items-center justify-between overflow-hidden rounded-[30px] border-[0.94px] border-paper bg-ink py-[7.5px] pl-[30px] pr-[9px] transition-[width,top] duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] md:w-[calc(100%-113px)] data-[compact]:top-3 data-[compact]:w-[min(560px,calc(100%-2rem))] md:data-[compact]:w-[min(560px,calc(100%-2rem))] motion-reduce:transition-none"
+      className="fixed left-1/2 top-4 z-50 flex h-[55px] w-[calc(100%-2rem)] -translate-x-1/2 items-center justify-between overflow-hidden rounded-[30px] border-[0.94px] border-paper bg-ink py-[7.5px] pl-[30px] pr-[9px] transition-[width,top] duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] md:w-[calc(100%-113px)] data-[compact]:top-3 data-[compact]:w-[min(560px,calc(100%-2rem))] md:data-[compact]:w-[min(560px,calc(100%-2rem))] motion-reduce:transition-none"
     >
-      <a href="#" className="font-display text-[24.4px] text-paper">
-        nothief
+      <a href="#" className="flex-none text-paper">
+        <Wordmark className="block h-6 w-auto" />
       </a>
       <div className="flex items-center gap-[26px]">
         {NAV.map((item) => {

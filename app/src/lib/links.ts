@@ -1,13 +1,13 @@
 // Every outbound link on the landing page. `null` means the target does not exist yet; the UI shows it as
 // unavailable instead of linking to a page that looks real but is not.
-const REPO = "https://github.com/razaqialkautsar/alarm-token";
+const REPO = "https://github.com/razaqialkautsar/nothief";
 
 export const LINKS = {
   github: REPO,
   docs: `${REPO}/tree/main/docs`,
   contracts: `${REPO}/tree/main/deployments`,
-  launchApp: null, // dashboard (PRD §9) is not built yet
-  register: null, // Register screen (PRD §9) is not built yet
+  launchApp: "/dashboard",
+  register: "/dashboard/register",
   drill: null, // self-serve drill UI is not built yet
   buildathon: null, // add the verified event URL
   doraHacks: null, // add once the BUIDL page exists

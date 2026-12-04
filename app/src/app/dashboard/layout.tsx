@@ -1,8 +1,10 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { ConnectWallet } from "@/components/dashboard/ConnectWallet";
+import { DashboardNav } from "@/components/dashboard/DashboardNav";
 import { NetworkGuard } from "@/components/dashboard/NetworkGuard";
 import { Providers } from "@/components/dashboard/Providers";
+import { Wordmark } from "@/components/Wordmark";
 
 export const metadata: Metadata = {
   title: "Dashboard · nothief",
@@ -12,17 +14,22 @@ export const metadata: Metadata = {
 export default function DashboardLayout({ children }: LayoutProps<"/dashboard">) {
   return (
     <Providers>
-      <header className="flex flex-wrap items-center justify-between gap-4 border-b border-paper/15 px-6 py-4">
-        <div className="flex items-baseline gap-3">
-          <Link href="/" className="font-display text-xl">
-            nothief
-          </Link>
-          <span className="rounded-full border border-paper/30 px-2 py-0.5 text-xs text-paper/80">Testnet</span>
-        </div>
-        <ConnectWallet />
-      </header>
-      <NetworkGuard />
-      <main className="mx-auto max-w-6xl px-6 py-10">{children}</main>
+      <div className="dash min-h-svh">
+        <header className="border-b border-paper/15">
+          {/* One bar: wordmark, screen tabs, wallet. Below lg the tabs drop to their own scrolling row. */}
+          <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-x-6 gap-y-4 px-6 py-4 md:px-12 lg:flex-nowrap">
+            <Link href="/" aria-label="nothief home" className="flex-none text-paper">
+              <Wordmark className="block h-6 w-auto" />
+            </Link>
+            <div className="order-last w-full min-w-0 lg:order-none lg:w-auto lg:flex-1">
+              <DashboardNav />
+            </div>
+            <ConnectWallet />
+          </div>
+        </header>
+        <NetworkGuard />
+        <main className="mx-auto max-w-7xl px-6 pb-24 pt-12 md:px-12 md:pt-16">{children}</main>
+      </div>
     </Providers>
   );
 }

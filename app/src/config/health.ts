@@ -51,6 +51,14 @@ export const HEALTH_TARGETS: readonly HealthTarget[] = [
     payerLabel: "callback proxy",
     kind: "protection",
   },
+  {
+    // Stand-in executor the current `AlarmReactive` deployment calls back (docs/gates.md, "AlarmReactive on testnet").
+    name: "AlarmProbe",
+    chainId: baseSepolia.id,
+    payer: CALLBACK_PROXY[baseSepolia.id],
+    payerLabel: "callback proxy",
+    kind: "gate",
+  },
   { name: "G1Reactive", chainId: lasna.id, payer: REACTIVE_SYSTEM_CONTRACT, payerLabel: "system contract", kind: "gate" },
   {
     name: "G1Receiver",

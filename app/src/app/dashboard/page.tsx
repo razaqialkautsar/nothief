@@ -1,37 +1,48 @@
-import { G1LoopPanel } from "@/components/dashboard/G1LoopPanel";
+import { ChainCards } from "@/components/dashboard/ChainCards";
 import { HealthPanel } from "@/components/dashboard/HealthPanel";
+import { LastAlarmTrace } from "@/components/dashboard/LastAlarmTrace";
+import { Notice, PageHeader } from "@/components/dashboard/ui";
+import { CONTRACTS } from "@/config/protocol";
 
-export default function DashboardPage() {
+export default function OverviewPage() {
   return (
-    <div className="space-y-14">
-      <section>
-        <h1 className="font-display text-3xl">Dashboard</h1>
-        <p className="mt-2 max-w-2xl text-paper/80">
-          Testnet only: Base Sepolia, Ethereum Sepolia and Reactive Lasna. Every number below is read on-chain and links
-          to its source.
-        </p>
+    <div className="flex flex-col gap-16">
+      <div className="flex flex-col gap-8">
+        <PageHeader title="The loop on testnet">
+          <p>
+            Base Sepolia, Ethereum Sepolia and Reactive Lasna. Every number on these screens is read on-chain and links
+            to its source. Drills are real transactions, played by the team.
+          </p>
+        </PageHeader>
+        {CONTRACTS.alarmExecutor ? null : (
+          <Notice>
+            <span className="font-semibold">AlarmExecutor is not deployed yet.</span> Registration and exits open when
+            its address is in <code>deployments/base-sepolia.json</code>. The alarm side already runs on Lasna: see
+            Activity and Latency.
+          </Notice>
+        )}
+      </div>
+
+      <LastAlarmTrace />
+
+      <section aria-labelledby="chains" className="flex flex-col gap-6">
+        <h2 id="chains" className="font-display text-2xl">
+          Three chains, one loop
+        </h2>
+        <ChainCards />
       </section>
 
-      <section aria-labelledby="health">
-        <h2 id="health" className="font-display text-2xl">
-          Health
-        </h2>
-        <p className="mt-2 max-w-2xl text-sm text-paper/80">
-          A Reactive contract with any debt stops executing without an error. Debt is read from the Reactive system
-          contract on Lasna and from the callback proxy on Base Sepolia.
-        </p>
-        <div className="mt-6">
-          <HealthPanel />
+      <section aria-labelledby="health" className="flex flex-col gap-6">
+        <div className="flex flex-col gap-2">
+          <h2 id="health" className="font-display text-2xl">
+            Health
+          </h2>
+          <p className="max-w-2xl text-[15px] leading-relaxed text-paper/70">
+            A Reactive contract with any debt stops executing without an error. Debt is read from the Reactive system
+            contract on Lasna and from the callback proxy on Base Sepolia.
+          </p>
         </div>
-      </section>
-
-      <section aria-labelledby="g1-loop">
-        <h2 id="g1-loop" className="font-display text-2xl">
-          Gate G1 loop
-        </h2>
-        <div className="mt-4">
-          <G1LoopPanel />
-        </div>
+        <HealthPanel />
       </section>
     </div>
   );

@@ -46,3 +46,16 @@ bash scripts/latency.sh runs.csv
 Block timestamps are whole seconds, so each value is accurate to about one second. A pair on two different chains
 also includes any clock difference between them. Unknown or reverted txs are skipped and reported on stderr.
 
+## `check-tx.sh`: check a tx before recording it
+
+Prints the status, block, block timestamp, gas used, and every log decoded with event names and arguments. Use it on
+every hash before it goes into `docs/gates.md` or `docs/tx-hashes.md`. Read-only. Run `forge build` in `contracts/`
+first: event names come from the artifacts. Emitters are labelled from `deployments/*.json`.
+
+```sh
+bash scripts/check-tx.sh base 0x903dfff3c991a4f2e25c53540a721bf787dc75c2b2dd0b2d019d987420c93269
+bash scripts/check-tx.sh lasna <hash> <hash>   # several hashes on one chain
+```
+
+RPC URLs come from `.env` when it exists; Base Sepolia and Lasna fall back to the public RPCs in `.env.example`.
+Ethereum Sepolia needs `ETH_SEPOLIA_RPC_URL`. Exits non-zero if a tx is unknown or reverted.

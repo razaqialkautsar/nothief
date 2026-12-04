@@ -24,7 +24,7 @@ export function NetworkGuard() {
         type="button"
         disabled={isPending}
         onClick={() => switchChain({ chainId: baseSepolia.id })}
-        className="mt-3 rounded-full bg-alarm px-4 py-1.5 font-semibold text-ink disabled:opacity-60"
+        className="mt-3 rounded-lg bg-alarm px-4 py-1.5 font-semibold text-ink transition-colors hover:bg-alarm/85 disabled:opacity-60"
       >
         {isPending ? "Switching…" : `Switch to ${baseSepolia.name}`}
       </button>

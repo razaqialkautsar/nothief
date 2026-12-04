@@ -210,3 +210,32 @@ body {
     transform: translateX(2px);
   }
 }
+
+/* Dashboard browser surfaces (app/DESIGN.md §1): selection, focus and numerals from the same three tokens. */
+.dash ::selection {
+  background: var(--color-alarm);
+  color: var(--color-ink);
+}
+.dash :focus-visible {
+  outline: 2px solid var(--color-alarm);
+  outline-offset: 2px;
+}
+.dash table,
+.dash dd {
+  font-variant-numeric: tabular-nums;
+}
+.dash {
+  scrollbar-color: rgb(255 255 255 / 0.3) var(--color-ink);
+}
+@keyframes wallet-in {
+  from {
+    opacity: 0;
+    transform: translateY(12px) scale(0.98);
+  }
+}
+
+/* Dashboard headings: the landing's Poppins at 600, not 700. A work tool reads calmer; size and colour carry the
+   hierarchy (unslop type pass, agreed 3 Dec). */
+.dash .font-display {
+  font-weight: 600;
+}

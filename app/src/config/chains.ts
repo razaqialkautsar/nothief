@@ -17,6 +17,12 @@ export const RPC_URLS = {
   [sepolia.id]: undefined,
 } as const satisfies Record<AppChainId, string | undefined>;
 
+/**
+ * Base Sepolia RPC used only for event reads (`getLogs`). `sepolia.base.org` caps `eth_getLogs` at 200 blocks; this
+ * one accepts 50,000 and returned chain ID 0x14a34 (84532) on 4 Dec 2026. Keyless, testnet only.
+ */
+export const BASE_SEPOLIA_LOG_RPC = "https://base-sepolia-rpc.publicnode.com";
+
 /** Reactive system contract on Lasna. Holds `debt()` for reactive contracts [Fact: Reactive docs, PRD.md §7.1]. */
 export const REACTIVE_SYSTEM_CONTRACT: Address = "0x8888888888888888888888888888888888888888";
 

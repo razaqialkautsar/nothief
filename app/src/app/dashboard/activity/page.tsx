@@ -9,8 +9,8 @@ export default function ActivityPage() {
     <div className="flex flex-col gap-12">
       <PageHeader title="Activity">
         <p>
-          Alarms, confirmations and callbacks, each linked to the transaction that caused it. Read from AlarmReactive on
-          Lasna.
+          Alarms, callbacks and exits, each linked to its transaction. Read from AlarmReactive on Lasna and
+          AlarmExecutor on Base Sepolia.
         </p>
       </PageHeader>
       <Notice>

@@ -59,5 +59,10 @@ export const CONTRACTS = {
  */
 export const ALARM_REACTIVE_FROM_BLOCK = BigInt(9_852_502);
 
+/** Base Sepolia block of the `AlarmExecutor` deploy tx `0x25d38d8f…bf34` (receipt read on Base Sepolia, 4 Dec 2026). */
+export const ALARM_EXECUTOR_FROM_BLOCK = BigInt(66_887_223);
+/** Widest `getLogs` window `BASE_SEPOLIA_LOG_RPC` accepts. */
+export const BASE_LOG_RANGE = BigInt(50_000);
+
 /** Lasna RPC answers `getLogs` for at most 30,000 blocks (error -32012, checked 3 Dec 2026). */
 export const LASNA_LOG_RANGE = BigInt(30_000);

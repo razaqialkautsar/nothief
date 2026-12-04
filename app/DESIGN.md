@@ -411,5 +411,12 @@ Direction (unslop pass, 3 Dec 2026):
   (executor not deployed, blockers), and alarms (debt, 1-of-1 DVN, changed baseline), which are also semibold and
   `role="alert"`. A plain "all good" note is a hairline box with a hollow lamp. Dashed outline = "No data yet." empty
   state. White on `#EA7600` is about 3.0:1, below AA for body text: a team choice, see §1.4.
+- **Phones (below `sm`, checked at 370 to 390px):** wordmark and wallet share the first row; the wallet chip drops
+  the network name and Disconnect becomes an `X` icon. The tabs scroll sideways under them and keep the current tab
+  centred. Fact lists stack the label above the value. Full addresses wrap (`break-all`). No screen scrolls sideways.
+- **Activity:** one timeline for both chains, newest first: `AlarmReactive` on Lasna and `AlarmExecutor` on Base
+  Sepolia. Lamp colours: orange for an alarm or a failed sell, white for a callback or a sell, hollow for the rest.
+- **"Expansion?":** an orange badge on a My protection card when `AlarmReactive` armed S2 for an EID that is not the
+  token's own pair, with a notice that links the Lasna tx and Re-enter.
 - **Browser surfaces (`.dash`):** orange text selection, 2px orange focus ring, tabular numerals in tables and lists.
 - **Data rule:** every value is an on-chain read or a tx and links to the explorer (`SourceLink`).

@@ -41,3 +41,9 @@ nothief team
 
 Unichain Sepolia status: [Fact: LayerZero `/v1/metadata/deployments`, checked 19-20 Nov, per `PRD.md` §7.1].
 The ESC brief wording: [Fact: DoraHacks Tracks tab, 18 Nov, per `PRD.md` §4.3].
+
+## Re-check (4 Dec 2026)
+
+Items 2 to 6 were re-read on 4 Dec. None of them has an answer in the repo or in the team notes, so they stay open.
+Do not send until the team agrees on the channel, and check the official Reactive Omni rules first. The repo does not
+hold the rules themselves.

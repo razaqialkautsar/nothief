@@ -4,6 +4,7 @@ import { useRef } from "react";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { useGSAP } from "@gsap/react";
+import type { ChainLook } from "@/config/chainLook";
 
 gsap.registerPlugin(ScrollTrigger, useGSAP);
 
@@ -13,8 +14,8 @@ export type Chain = {
   note?: string;
   comp: string;
   lines: string[];
-  /** The chain's own brand colour: its card glow and component tag. */
-  brand: string;
+  /** Card fill, text colour and grey logo silhouette (`config/chainLook.ts`). */
+  look: ChainLook;
 };
 
 /** Labels on the links between the cards, in order. The last link is the callback, drawn in orange. */
@@ -66,30 +67,51 @@ export function ChainRail({ chains }: { chains: Chain[] }) {
       {chains.map((c, i) => (
         <div key={c.name} className="contents">
           {i > 0 && <Link label={LINKS[i - 1]} index={i - 1} />}
-          <article
-            data-rail-part
-            style={{ backgroundColor: c.brand }}
-            className="relative flex flex-1 flex-col gap-6 overflow-hidden rounded-3xl p-7 text-paper"
-          >
-            <div className="relative flex flex-col gap-3">
-              <span className="text-[13px] text-paper/60">{String(i + 1).padStart(2, "0")}</span>
-              <h3 className="font-display text-[28px] leading-none">{c.name}</h3>
-              <div className="flex flex-wrap gap-2">
-                <span className="rounded-full bg-paper/15 px-3 py-1 text-[12px]">chain ID {c.chainId}</span>
-                {c.note && <span className="rounded-full bg-paper/15 px-3 py-1 text-[12px]">{c.note}</span>}
-              </div>
-            </div>
-            <div className="relative flex flex-col gap-2.5 border-t border-paper/25 pt-5">
-              <span className="w-fit rounded-full bg-paper px-3 py-1 text-[13px] font-semibold text-ink">{c.comp}</span>
-              {c.lines.map((l) => (
-                <p key={l} className="text-[15px] leading-normal text-paper/90">
-                  {l}
-                </p>
-              ))}
-            </div>
-          </article>
+          <ChainCard chain={c} index={i} />
         </div>
       ))}
     </div>
+  );
+}
+
+/** One chain: orange fill from the ramp, its grey logo silhouette in the top-right corner. */
+function ChainCard({ chain: c, index }: { chain: Chain; index: number }) {
+  const dark = c.look.text === "ink";
+  const chip = dark ? "bg-ink/10" : "bg-paper/15";
+  return (
+    <article
+      data-rail-part
+      style={{ backgroundColor: c.look.fill }}
+      className={`relative flex flex-1 flex-col gap-6 overflow-hidden rounded-3xl p-7 ${dark ? "text-ink" : "text-paper"}`}
+    >
+      {/* eslint-disable-next-line @next/next/no-img-element */}
+      <img
+        src={c.look.logo}
+        alt={c.look.logoAlt}
+        width={56}
+        height={56}
+        className="pointer-events-none absolute right-7 top-7 size-14 object-contain"
+      />
+      <div className="relative flex flex-col gap-3 pr-16">
+        <span className="text-[13px] font-medium">{String(index + 1).padStart(2, "0")}</span>
+        <h3 className="font-display text-[28px] leading-none">{c.name}</h3>
+        <div className="flex flex-wrap gap-2">
+          <span className={`rounded-full px-3 py-1 text-[12px] ${chip}`}>chain ID {c.chainId}</span>
+          {c.note && <span className={`rounded-full px-3 py-1 text-[12px] ${chip}`}>{c.note}</span>}
+        </div>
+      </div>
+      <div className={`relative flex flex-col gap-2.5 border-t pt-5 ${dark ? "border-ink/25" : "border-paper/30"}`}>
+        <span
+          className={`w-fit rounded-full px-3 py-1 text-[13px] font-semibold ${dark ? "bg-ink text-paper" : "bg-paper text-ink"}`}
+        >
+          {c.comp}
+        </span>
+        {c.lines.map((l) => (
+          <p key={l} className="text-[15px] leading-normal">
+            {l}
+          </p>
+        ))}
+      </div>
+    </article>
   );
 }

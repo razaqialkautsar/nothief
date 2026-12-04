@@ -1,6 +1,7 @@
 import { ArrowRightLeft, Eye, Minus, Plus, Siren } from "lucide-react";
 import type { ReactNode } from "react";
 import { ChainRail, type Chain } from "@/components/ChainRail";
+import { CHAIN_LOOK } from "@/config/chainLook";
 import { Cta } from "@/components/Cta";
 import { HeroScroll } from "@/components/HeroScroll";
 import { LiveFigure as Figure } from "@/components/LiveFigure";
@@ -81,24 +82,21 @@ const CHAINS: Chain[] = [
     name: "Ethereum Sepolia",
     chainId: "11155111",
     note: "chain X",
-    // Ethereum blue #627EEA: third-party palette (colorfyi.com/brands/ethereum); ethereum.org/en/brand is the official page
-    brand: "#627EEA",
+    look: CHAIN_LOOK.ethereumSepolia,
     comp: "DemoOFT + EndpointV2",
     lines: ["A peer or delegate changes.", "PeerSet / DelegateSet is emitted."],
   },
   {
     name: "Reactive Lasna",
     chainId: "5318007",
-    // Ultramarine #2756FC: Reactive press kit (reactive.network/press)
-    brand: "#2756FC",
+    look: CHAIN_LOOK.lasna,
     comp: "AlarmReactive",
     lines: ["Compares the event with the on-chain baseline.", "A real change raises the alarm."],
   },
   {
     name: "Base Sepolia",
     chainId: "84532",
-    // Base blue #0000FF: Coinbase developer docs (docs.cdp.coinbase.com, Base logo); brand kit at github.com/base/brand-kit
-    brand: "#0000FF",
+    look: CHAIN_LOOK.baseSepolia,
     comp: "AlarmExecutor",
     lines: ["Swaps registered holders' tokens to USDC.", "USDC lands in each holder's own wallet."],
   },

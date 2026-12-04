@@ -1,13 +1,15 @@
 "use client";
 
 import Link from "next/link";
+import { useQuery } from "@tanstack/react-query";
 import { useId, useState } from "react";
-import { type Address, formatUnits, isAddress } from "viem";
-import { useConnection, useReadContracts } from "wagmi";
+import { type Address, type Hash, type PublicClient, formatUnits, isAddress } from "viem";
+import { useConnection, usePublicClient, useReadContracts } from "wagmi";
 import { alarmExecutorAbi, alarmReactiveAbi } from "@/config/abis";
-import { baseSepolia, ethereumSepolia, lasna } from "@/config/chains";
-import { BPS, CONTRACTS, EID_X, FAILURE_MODES } from "@/config/protocol";
-import { addressUrl, shortHex } from "@/lib/explorer";
+import { baseSepolia, chainById, ethereumSepolia, lasna } from "@/config/chains";
+import { ALARM_REACTIVE_FROM_BLOCK, BPS, CONTRACTS, EID_X, FAILURE_MODES, LASNA_LOG_RANGE } from "@/config/protocol";
+import { addressUrl, shortHex, txUrl } from "@/lib/explorer";
+import { getLogsChunked } from "@/lib/logs";
 import { priceToUsdc, shortDecimal } from "@/lib/price";
 import { useTokenState } from "@/lib/useTokenState";
 import { useTx } from "@/lib/useTx";
@@ -83,6 +85,8 @@ function TokenCard({ token, user }: { token: Address; user: Address }) {
   });
 
   const unregisterTx = useTx();
+  const pairForExpansion = state.data?.[1]?.status === "success" ? (state.data[1].result as readonly [Address, number, number, Address, boolean]) : undefined;
+  const expansions = useExpansions(token, pairForExpansion);
 
   if (t.reads.isPending) return <Reading />;
   if (t.reads.isError) return <ReadError error={t.reads.error} />;
@@ -116,6 +120,10 @@ function TokenCard({ token, user }: { token: Address; user: Address }) {
     <Panel
       title={t.symbol ?? shortHex(token)}
       aside={
+        <span className="flex flex-wrap items-center gap-2">
+          {expansions.length > 0 ? (
+            <span className="rounded-md bg-alarm px-2.5 py-1 text-sm font-semibold text-paper">Expansion?</span>
+          ) : null}
         <span
           className={`rounded-md px-2.5 py-1 text-sm font-semibold ${
             status === 1 ? "bg-paper text-ink" : status >= 2 ? "bg-alarm text-ink" : "border border-paper/30 text-paper/80"
@@ -123,11 +131,14 @@ function TokenCard({ token, user }: { token: Address; user: Address }) {
         >
           {executor ? STATUS[status] : "Executor not deployed"}
         </span>
+        </span>
       }
       description={
-        <SourceLink href={addressUrl(baseSepolia.id, token)} mono>
-          {token}
-        </SourceLink>
+        <span className="break-all">
+          <SourceLink href={addressUrl(baseSepolia.id, token)} mono>
+            {token}
+          </SourceLink>
+        </span>
       }
     >
       <div className="grid gap-10 lg:grid-cols-2">
@@ -180,6 +191,20 @@ function TokenCard({ token, user }: { token: Address; user: Address }) {
             <Reading what="Reading AlarmReactive on Lasna…" />
           ) : (
             <>
+              {expansions.map((e) => (
+                <Notice key={e.hash}>
+                  A peer was set for EID {e.eid} on {chainById(e.chainId)?.name ?? `chain ${e.chainId}`}, a chain with no
+                  baseline, so AlarmReactive raised an alarm (
+                  <SourceLink href={txUrl(lasna.id, e.hash)} mono>
+                    {shortHex(e.hash)}
+                  </SourceLink>
+                  ). If the issuer added that chain on purpose, it was a false alarm:{" "}
+                  <Link href="/dashboard/reenter" className="underline underline-offset-4">
+                    buy back on Re-enter
+                  </Link>
+                  .
+                </Notice>
+              ))}
               {peerChanged || delegateChanged ? (
                 <Notice tone="alarm">The token&apos;s trust settings differ from the baseline AlarmReactive recorded.</Notice>
               ) : null}
@@ -235,4 +260,41 @@ function Hex({ value, changed }: { value: string; changed: boolean }) {
       {changed ? " · changed" : " · matches"}
     </span>
   );
+}
+
+type Expansion = { chainId: number; eid: number; hash: Hash };
+
+/**
+ * "Expansion?" (PRD.md §9, §17): a peer set for an EID that is not the token's own pair. AlarmReactive alarms on any
+ * peer with no baseline (M4) and arms S2 for that EID, so its `S2Armed` events say which EID it was. On Base the pair
+ * EID is `eidX`; on chain X it is `eidBase`. Any other EID is a new chain: an attack, or the issuer expanding.
+ */
+function useExpansions(token: Address, pair: readonly [Address, number, number, Address, boolean] | undefined): Expansion[] {
+  const client = usePublicClient({ chainId: lasna.id });
+  const reactive = CONTRACTS.alarmReactive;
+  const query = useQuery({
+    queryKey: ["expansions", reactive, token],
+    enabled: Boolean(client && reactive && pair),
+    refetchInterval: 60_000,
+    queryFn: async (): Promise<Expansion[]> => {
+      const [, eidBase, eidX] = pair!;
+      const latest = await client!.getBlockNumber();
+      const logs = await getLogsChunked(client! as unknown as PublicClient, {
+        address: reactive!,
+        events: alarmReactiveAbi.filter((i) => i.type === "event" && i.name === "S2Armed"),
+        fromBlock: ALARM_REACTIVE_FROM_BLOCK,
+        toBlock: latest,
+        window: LASNA_LOG_RANGE,
+      });
+      return logs.flatMap((log) => {
+        if (log.eventName !== "S2Armed" || !log.transactionHash) return [];
+        if (log.args.baseToken?.toLowerCase() !== token.toLowerCase()) return [];
+        const chainId = Number(log.args.chainId);
+        const eid = Number(log.args.srcEid);
+        const own = chainId === baseSepolia.id ? eidX : eidBase;
+        return eid === own ? [] : [{ chainId, eid, hash: log.transactionHash }];
+      });
+    },
+  });
+  return query.data ?? [];
 }

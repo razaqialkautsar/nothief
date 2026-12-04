@@ -316,6 +316,14 @@ Checked on-chain before `setExecutor` [Fact: `eth_call` on both chains, 3 Dec 20
   `0x476F44b1…0743585`, `ENDPOINT` as above, `BASE_EID` 40245, Uniswap v3 factory and SwapRouter02 as in G6, USDC,
   fee 3000, `SWAP_GAS` 250,000, `ExitDeferred` present in the bytecode.
 
+Source verification [Fact: Sourcify, 4 Dec 2026]: both contracts are an **exact match** (bytecode and metadata hash)
+for `main` at `e25abd4`, compiled with solc 0.8.30, optimizer 200 runs, EVM `prague`. Before submitting, the local
+creation code was compared byte for byte with each deploy tx input, and the constructor arguments were read from the
+tail of that input.
+- `AlarmExecutor`: <https://repo.sourcify.dev/84532/0xb8D1086b581d118981e25A6AeA2d98542f3B23fE>
+- `AlarmReactive`: <https://repo.sourcify.dev/5318007/0xd38884EE5a46E17Ec5861CE1fE9923d0398c98c9>
+- Blockscout's own verifier (Base Sepolia) returned "Unable to verify" for the same input.
+
 | Step | Chain | Tx | Block timestamp | Reactive tx gas used |
 |---|---|---|---|---|
 | Deploy `AlarmReactive` (2 lREACT) | Lasna | `0x8ab28e318c8b9635642357fdbc32b4c4788bb6ef10bbdafa9cb3f517b7e5e016` | 1796299212 | |

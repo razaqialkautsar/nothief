@@ -12,6 +12,9 @@
     },
     "AlarmProbe": {
       "address": "0x4D9717Bb909Fa8eAd509a6a5d58580cDe4a3e7Bb"
+    },
+    "AlarmExecutor": {
+      "address": "0xb8D1086b581d118981e25A6AeA2d98542f3B23fE"
     }
   }
 }

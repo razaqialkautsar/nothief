@@ -14,9 +14,9 @@ export default function ActivityPage() {
         </p>
       </PageHeader>
       <Notice>
-        This AlarmReactive deployment is the one from the drills played by the team (from 2 Dec 2026). Its executor is AlarmProbe, a
-        stand-in that receives each callback and swaps nothing. Swaps and USDC payouts appear once AlarmExecutor is
-        deployed.
+        This is the AlarmReactive deployed for the end-to-end run, read from its deploy block. The earlier drills (2 Dec
+        2026) ran on a previous deployment; their tx hashes are in docs/gates.md. Swaps and USDC payouts appear here once
+        a drill reaches AlarmExecutor.
       </Notice>
       <ActivityFeed />
     </div>

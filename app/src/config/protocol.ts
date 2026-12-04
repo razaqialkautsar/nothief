@@ -53,8 +53,11 @@ export const CONTRACTS = {
   demoPool: deployedAddress(baseSepolia.id, "UniswapV3Pool_DemoOFT_USDC_3000"),
 } as const;
 
-/** Lasna block of the `AlarmReactive` v2 deploy tx `0xd7b02b71…3861` (`docs/gates.md`). Event reads start here. */
-export const ALARM_REACTIVE_FROM_BLOCK = BigInt(9_746_698);
+/**
+ * Lasna block of the end-to-end `AlarmReactive` deploy tx `0x8ab28e31…e016` (receipt read on Lasna, 4 Dec 2026). Event
+ * reads start here.
+ */
+export const ALARM_REACTIVE_FROM_BLOCK = BigInt(9_852_502);
 
 /** Lasna RPC answers `getLogs` for at most 30,000 blocks (error -32012, checked 3 Dec 2026). */
 export const LASNA_LOG_RANGE = BigInt(30_000);

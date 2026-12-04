@@ -216,7 +216,7 @@ function TokenCard({ token, user }: { token: Address; user: Address }) {
                 <SourceLink href={addressUrl(lasna.id, reactive)} mono>
                   AlarmReactive {shortHex(reactive)}
                 </SourceLink>{" "}
-                on Lasna, the deployment from the 2 Dec drill run.
+                on Lasna.
               </p>
             </>
           )}

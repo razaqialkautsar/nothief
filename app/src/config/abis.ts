@@ -15,6 +15,8 @@ export const alarmExecutorAbi = parseAbi([
   "event ExitExecuted(address indexed baseToken, address indexed user, uint8 phase, uint8 step, uint256 amountIn, uint256 amountOut, uint256 minOut)",
   "event ExitFailed(address indexed baseToken, address indexed user, uint8 phase, uint8 step, uint256 amountIn, uint256 minOut)",
   "event ExitSkipped(address indexed baseToken, address indexed user, uint8 phase)",
+  "event ExitDeferred(address indexed baseToken, address indexed user, uint8 phase)",
+  "event ExitOutOfGas(address indexed baseToken, address indexed user, uint8 phase, uint8 step)",
 ]);
 
 /** `AlarmReactive` (contracts/src/reactive/AlarmReactive.sol): the reads and events the dashboard shows. */

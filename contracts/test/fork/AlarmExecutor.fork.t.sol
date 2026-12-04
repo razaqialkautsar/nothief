@@ -70,6 +70,25 @@ contract AlarmExecutorForkTest is Test {
         assertEq(IERC20(USDC).balanceOf(address(exec)), 0);
     }
 
+    /// @dev Gas of one swap attempt (`executeSwap`) through the real router and pool, cold and warm: checks the
+    ///      `SWAP_GAS` budget.
+    function test_fork_swapAttemptGasFitsTheBudget() public {
+        address a = _holder(0);
+        address b = _holder(1);
+        vm.startPrank(address(exec));
+        uint256 g = gasleft();
+        exec.executeSwap(DEMO_OFT, a, HOLDING, 0);
+        uint256 cold = g - gasleft();
+        g = gasleft();
+        exec.executeSwap(DEMO_OFT, b, HOLDING, 0);
+        uint256 warm = g - gasleft();
+        vm.stopPrank();
+        console.log("executeSwap gas, cold:", cold);
+        console.log("executeSwap gas, warm:", warm);
+        console.log("SWAP_GAS budget:", exec.SWAP_GAS());
+        assertLt(cold, exec.SWAP_GAS());
+    }
+
     /// @dev How many holders one callback serves at the default limit: input for gate G4.
     function test_fork_batchSizeAtTheDefaultCallbackLimit() public {
         uint256 n = 6;

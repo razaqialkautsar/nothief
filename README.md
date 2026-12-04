@@ -232,6 +232,21 @@ cast send $ALARM_EXECUTOR "register(address,uint32,uint16,uint16,uint8,uint256)"
 The fork test `test/fork/AlarmExecutor.fork.t.sol` runs a full exit through the real SwapRouter02 and the G6 pool:
 `BASE_SEPOLIA_RPC_URL=https://sepolia.base.org forge test --match-contract AlarmExecutorForkTest -vv`.
 
+**Known limitations of `AlarmExecutor`** (accepted for the hackathon):
+
+- The first registration of a token fixes its pool and chain-X EID. The first baseline is trusted as it is: a token
+  hijacked before anyone registers records the attacker's values.
+- Anti-spam is only a non-zero balance and allowance. Many 1-wei registrations from different addresses push real
+  holders into later batches (about 4 holders per callback at the default limit).
+- Holders are processed in registration order, one phase at a time. After an exit a holder is `Done` (or
+  `AlarmExited`) and must call `updateSettings` to be protected again, for example before the next drill.
+- The protection deposit pays callback fees and is not refundable. If the contract runs out of ETH, the callback proxy
+  records a debt and callbacks stop silently; anyone can top it up and call `coverDebt()`.
+- Every swap in a tracked pool, including the exit swaps themselves, is one reactive tx for `AlarmReactive` and costs
+  lREACT.
+- Gas figures are from a Base Sepolia fork, not on-chain: one swap attempt (`executeSwap`) is about 164,000 gas cold
+  and 115,000 warm against the 250,000 `SWAP_GAS` budget. Gate G4 measures them on testnet.
+
 ## Dependencies
 
 All versions are pinned exactly. npm versions are locked in `contracts/package-lock.json` (`contracts/.npmrc` sets

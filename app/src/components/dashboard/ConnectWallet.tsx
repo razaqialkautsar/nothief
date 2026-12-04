@@ -20,10 +20,11 @@ export function ConnectWallet() {
   if (isConnected && address) {
     const explorer = chain ? addressUrl(chain.id, address) : null;
     return (
-      <div className="flex items-center gap-2 text-sm">
-        <span className="flex items-center gap-2 rounded-lg border border-paper/25 py-1.5 pl-3 pr-4">
+      <div className="flex items-center gap-1 whitespace-nowrap text-sm sm:gap-2">
+        <span className="flex items-center gap-2 rounded-lg border border-paper/25 py-1.5 pl-3 pr-3 sm:pr-4">
           <Wallet size={18} weight="bold" aria-hidden="true" className={chain ? "text-paper" : "text-alarm"} />
-          <span className="text-paper/70">{chain?.name ?? "Wrong network"}</span>
+          {/* The network name hides on phones; the icon turns orange on a wrong network, and NetworkGuard says so in words. */}
+          <span className={chain ? "hidden text-paper/70 sm:inline" : "text-alarm"}>{chain?.name ?? "Wrong network"}</span>
           {explorer ? (
             <a href={explorer} target="_blank" rel="noreferrer" title={address} className="font-mono hover:underline">
               {shortHex(address)}
@@ -34,8 +35,11 @@ export function ConnectWallet() {
             </span>
           )}
         </span>
-        <button type="button" onClick={() => disconnect()} className="rounded-lg px-3 py-1.5 text-paper/70 transition-colors hover:text-paper">
-          Disconnect
+        <button type="button" onClick={() => disconnect()} aria-label="Disconnect"
+          className="flex items-center rounded-lg p-2 text-paper/70 transition-colors hover:text-paper sm:px-3 sm:py-1.5"
+        >
+          <X size={18} aria-hidden="true" className="sm:hidden" />
+          <span className="hidden sm:inline">Disconnect</span>
         </button>
       </div>
     );

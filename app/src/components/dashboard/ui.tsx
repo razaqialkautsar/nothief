@@ -151,9 +151,10 @@ export const inputClass =
 /** Definition list in two columns: label left, value right. */
 export function Facts({ rows }: { rows: [ReactNode, ReactNode][] }) {
   return (
-    <dl className="grid grid-cols-[minmax(8rem,auto)_1fr] gap-x-6 gap-y-2.5 text-[15px]">
+    // Phones: label above value, so long labels never squeeze the value. From sm: two columns.
+    <dl className="flex flex-col gap-3 text-[15px] sm:grid sm:grid-cols-[minmax(8rem,auto)_1fr] sm:gap-x-6 sm:gap-y-2.5">
       {rows.map(([label, value], i) => (
-        <div key={i} className="contents">
+        <div key={i} className="flex flex-col gap-0.5 sm:contents">
           <dt className="text-paper/60">{label}</dt>
           <dd className="min-w-0 break-words tabular-nums">{value}</dd>
         </div>

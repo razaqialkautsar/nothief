@@ -35,3 +35,19 @@ Rules from the project:
 2. Choose palette and fonts, record hex values here.
 3. Make the logo and a thumbnail for the video and BUIDL page.
 4. Send this file to Bayu.
+
+## Decision needed: palette and font (conflict with the built landing page)
+
+The landing page already in `app/` uses a different palette and font from the proposal above:
+
+- Colours: black `#000000` (ink), white `#FFFFFF` (paper), orange `#EA7600` (alarm), defined in `app/src/app/globals.css`.
+  The landing has no green, amber or red status colours.
+- Font: Poppins (`next/font/google`). Coolvetica is referenced for the hero tagline but not bundled.
+
+Team decision, one of:
+1. Keep the landing palette and font. Then update the proposal table above to match, and Bayu builds the dashboard
+   from the same tokens.
+2. Keep the proposal (dark neutral, amber, green, red). Then the landing needs a rework before submission.
+
+Until the team picks one, the dashboard must not invent a third set. Owner of the decision: the team, Raka prepares
+the options.

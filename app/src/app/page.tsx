@@ -7,6 +7,7 @@ import { HeroScroll } from "@/components/HeroScroll";
 import { LiveFigure as Figure } from "@/components/LiveFigure";
 import { PinnedStage } from "@/components/PinnedStage";
 import { RevealInStage } from "@/components/RevealInStage";
+import { RegisterSteps } from "@/components/RegisterSteps";
 import { SiteNav } from "@/components/SiteNav";
 import { LINKS } from "@/lib/links";
 
@@ -110,18 +111,21 @@ const GUARANTEES = [
 ];
 
 const REGISTER = [
-  { head: "Connect", desc: "Connect your wallet on Base Sepolia." },
+  { head: "Connect", desc: "Connect your wallet on Base Sepolia.", chips: ["Your own wallet", "Base Sepolia"] },
   {
     head: "Pick your token",
     desc: "Choose the OFT you hold. The dashboard reads its bridge config and warns you if a single verifier (DVN 1-of-1) secures it.",
+    chips: ["LayerZero V2 OFT", "Bridge config read on-chain", "DVN 1-of-1 warning"],
   },
   {
     head: "Set your rules",
     desc: "Sell portion (default 100%), slippage (default 20%), what to do if the price is too low, a floor price, and a small ETH deposit that pays for the callback.",
+    chips: ["Sell portion · default 100%", "Slippage · default 20%", "Floor price", "ETH for the callback"],
   },
   {
     head: "Approve and register",
     desc: "Approve the executor for the token and register. Baselines are read on-chain, never typed in by you.",
+    chips: ["Approve the executor", "Register", "Baselines read on-chain"],
   },
 ];
 
@@ -344,17 +348,7 @@ export default function Home() {
             Protect my tokens
           </Cta>
         </div>
-        <ol className="flex flex-1 flex-col">
-          {REGISTER.map((s, i) => (
-            <li key={s.head} className="flex gap-8 border-t border-ink py-7">
-              <span className="font-display text-[28px]">{String(i + 1).padStart(2, "0")}</span>
-              <div className="flex flex-col gap-2">
-                <h3 className="font-display text-[36px] leading-tight">{s.head}</h3>
-                <p className="text-justify text-base leading-[1.55]">{s.desc}</p>
-              </div>
-            </li>
-          ))}
-        </ol>
+        <RegisterSteps steps={REGISTER} />
       </section>
 
       <section className="flex flex-col gap-8 border-b border-paper px-6 py-16 md:px-12">

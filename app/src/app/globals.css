@@ -558,3 +558,51 @@ body {
     animation: none;
   }
 }
+
+/* Registration deck (RegisterSteps): the timer bar fills over the step's time, then the deck moves on. It pauses
+   off screen, on hover and on focus. The card's icon and text swap in on every change. With reduced motion the
+   bar shows full, nothing moves on by itself, and the swap is instant. */
+.step-timer {
+  transform: scaleX(0);
+  animation-name: step-timer;
+  animation-timing-function: linear;
+  animation-fill-mode: forwards;
+}
+.step-deck[data-paused] .step-timer,
+.step-deck:hover .step-timer,
+.step-deck:focus-within .step-timer {
+  animation-play-state: paused;
+}
+@keyframes step-timer {
+  to {
+    transform: scaleX(1);
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .step-in {
+    animation: step-in 0.5s cubic-bezier(0.16, 1, 0.3, 1) both;
+  }
+  .step-icon-in {
+    animation: step-icon-in 0.55s cubic-bezier(0.34, 1.56, 0.64, 1) both;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .step-timer {
+    animation: none;
+    transform: scaleX(1);
+  }
+}
+@keyframes step-in {
+  from {
+    opacity: 0;
+    transform: translateY(18px);
+    filter: blur(4px);
+  }
+}
+@keyframes step-icon-in {
+  from {
+    opacity: 0;
+    transform: scale(0.7) rotate(-12deg);
+    filter: blur(3px);
+  }
+}

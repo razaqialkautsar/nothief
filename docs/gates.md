@@ -295,3 +295,36 @@ with real batches (proven with G1 contracts only), and ordering B.
 Note: restoring the real peer after the drill (`0x552cadae1521642b278aa516ee269acf386847f31ce0de71308f84f4e9e17f4d`)
 is itself a peer change, so it raises a new alarm. This is the false-alarm and re-entry case (M12 3d).
 
+## AlarmReactive + AlarmExecutor end to end (3 Dec 2026)
+
+First run with the real executor: `AlarmExecutor` swaps registered holders' DEMO to USDC on Base Sepolia. Fresh
+`AlarmReactive` (the earlier ones are bound to `AlarmProbe`). Both from `main` at `e25abd4` (includes `resetRun` and
+the SecondCap deferral). All roles are played by the team (drill). Deployer and `AlarmReactive` owner:
+`0x0BbF1c9aEB3930dEb3B0a58501595aBC750c160C` (Aga, testnet wallet).
+
+Contracts:
+- `AlarmReactive` **on Lasna**: `0xd38884EE5a46E17Ec5861CE1fE9923d0398c98c9`. Same address as `AttackerPeer` **on
+  Ethereum Sepolia** (same deployer and nonce on different chains); always name the chain.
+- `AlarmExecutor` **on Base Sepolia**: `0xb8D1086b581d118981e25A6AeA2d98542f3B23fE`.
+- Token, pool, `BaselineReporter` and `AttackerPeer`: from G2, G6 and the runs above.
+
+Checked on-chain before `setExecutor` [Fact: `eth_call` on both chains, 3 Dec 2026]:
+- `AlarmReactive`: chain IDs 84532 / 11155111, both endpoints `0x6EDCE654…72f10f`, `REPORTER` = `BaselineReporter`
+  on Ethereum Sepolia `0xa8d533CC…6D7d7AD`, `STABLECOIN` = Base Sepolia USDC, `executor()` unset, balance 2 lREACT,
+  debt 0, `resetRun` present in the bytecode.
+- `AlarmExecutor`: `_CALLBACK_SENDER` = the `AlarmReactive` above, `_SERVICE_PROVIDER` = Base callback proxy
+  `0x476F44b1…0743585`, `ENDPOINT` as above, `BASE_EID` 40245, Uniswap v3 factory and SwapRouter02 as in G6, USDC,
+  fee 3000, `SWAP_GAS` 250,000, `ExitDeferred` present in the bytecode.
+
+Source verification [Fact: Sourcify, 4 Dec 2026]: both contracts are an **exact match** (bytecode and metadata hash)
+for `main` at `e25abd4`, compiled with solc 0.8.30, optimizer 200 runs, EVM `prague`. Before submitting, the local
+creation code was compared byte for byte with each deploy tx input, and the constructor arguments were read from the
+tail of that input.
+- `AlarmExecutor`: <https://repo.sourcify.dev/84532/0xb8D1086b581d118981e25A6AeA2d98542f3B23fE>
+- `AlarmReactive`: <https://repo.sourcify.dev/5318007/0xd38884EE5a46E17Ec5861CE1fE9923d0398c98c9>
+- Blockscout's own verifier (Base Sepolia) returned "Unable to verify" for the same input.
+
+| Step | Chain | Tx | Block timestamp | Reactive tx gas used |
+|---|---|---|---|---|
+| Deploy `AlarmReactive` (2 lREACT) | Lasna | `0x8ab28e318c8b9635642357fdbc32b4c4788bb6ef10bbdafa9cb3f517b7e5e016` | 1796299212 | |
+| Deploy `AlarmExecutor` | Base Sepolia | `0x25d38d8f890b31a1fc094817e7bea737ea0322cc1549e83f75df13c45a19bf34` | 1796299313 | |

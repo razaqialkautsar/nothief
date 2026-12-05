@@ -246,6 +246,19 @@ The fork test `test/fork/AlarmExecutor.fork.t.sol` runs a full exit through the 
   lREACT.
 - Gas figures are from a Base Sepolia fork, not on-chain: one swap attempt (`executeSwap`) is about 164,000 gas cold
   and 115,000 warm against the 250,000 `SWAP_GAS` budget. Gate G4 measures them on testnet.
+- The allowance is the most that can be sold: an exit takes at most `min(balance, allowance)` times the portion.
+  Approve only the amount you want protected. The `approve` example above uses the maximum, which protects (and can
+  sell) the whole balance.
+
+**Known limitations of the loop** (`AlarmReactive`, seen on testnet in Run 3, `docs/gates.md`):
+
+- Restoring a peer or delegate is an alarm too. At an alarm the baseline moves to the new value, so setting the old
+  value back is another change. A holder who is armed at that moment is sold. After a drill, restore first, then
+  re-arm with `updateSettings`.
+- S2 stays armed after a peer alarm until an `OFTReceived` from the watched EID arrives, and `resetRun` does not
+  disarm it. The next inbound transfer of that token, even a legitimate one, then starts a confirm phase (one reactive
+  tx, one `onConfirm` callback) and S2 disarms. That phase sells the rest of every holder still in `AlarmExited`, for
+  example after an alarm with a portion below 100%. Holders who are `Done` or re-armed are not sold by it.
 
 ## Dependencies
 

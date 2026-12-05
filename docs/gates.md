@@ -395,3 +395,61 @@ the hash of its origin tx in `originTxHash`, which ties each reactive tx to the 
 3. **Chain clocks differ by about a second.** Several reactive txs on Lasna have a block timestamp 1 s **before** the
    origin tx on Base or Ethereum Sepolia that caused them (for example `register` at 1796450905, reactive tx at
    1796450904). Latency is therefore taken only between two Base timestamps.
+
+### Run 4: delegate change on Base, price protection, two holders (5 Dec 2026)
+
+The signal seen in The Sandbox incident: the token owner sets a new LayerZero delegate (alarm reason 3). Same
+`AlarmReactive` and `AlarmExecutor` as Run 3. Run by Aga, following the fork rehearsal in PR #47. Every tx below was
+read back with `scripts/check-tx.sh`; the events listed are the decoded ones. Timestamps are Unix seconds.
+
+Wallets, all testnet only:
+
+- A, holder: `0x0BbF1c9aEB3930dEb3B0a58501595aBC750c160C` (deployer), re-armed with `AnyPrice`, floor 0.
+- B, holder: `0x8e7Fa73273E446F4703a9A2f1e490E3EBDa8A26D`, registered with `SecondCap` (mode 1), slippage 5%,
+  floor 4.8e19.
+- C, comparison wallet: `0xCF4D42748AF8D06657F578597B080935191D7414`, holds 100 DEMO, not registered.
+- New delegate (plays the attacker): `0x3a0A27C87d3E8674a992535F0113480FD75d789d`.
+
+| Step | Chain | Tx | Block timestamp | Decoded events |
+|---|---|---|---|---|
+| `depositTo(AlarmReactive)` 1 lREACT, sent to `0x…fffFfF` (see finding 3) | Lasna | `0xaf0bdb1607d475010367211cf5e0c05b9fb3862d1de12c88d6021d80f543f9f2` | 1796469356 | |
+| 100 DEMO to B | Base Sepolia | `0xcb37f45a654810a9dbf7305787cbbd61f4943b0bfacead596876b239993ec119` | 1796469361 | `Transfer` |
+| 100 DEMO to C | Base Sepolia | `0xa671c19844743901a512b213bee3c020ce463992f2fb837eec4a6775bc2e0936` | 1796469364 | `Transfer` |
+| 0.0002 ETH to B for gas | Base Sepolia | `0xab1c7f2581fdd9eeaf1629b8abb9d079da78764c9d31fb2f677460d5f6276240` | 1796469366 | |
+| A `approve(AlarmExecutor, 100 DEMO)` | Base Sepolia | `0xe2e7db786c0a6adbe76fb8daa0ea137760404663540e044b9bf459933700b991` | 1796469389 | `Approval` |
+| A `updateSettings(10000, 500, AnyPrice, 0)`: re-arm | Base Sepolia | `0xbc698e2ab20dfe24b112a7c17098b33c205468c496b53d278a72a241678f54cc` | 1796469392 | `SettingsUpdated` |
+| B `approve(AlarmExecutor, 100 DEMO)` | Base Sepolia | `0x6e8e6ef9fe44c04fa27dc8f4a26e4487285adb2aa72976676e3f3c7d4cb09fb3` | 1796469394 | `Approval` |
+| B `register(DemoOFT, 40161, 10000, 500, SecondCap, 4.8e19)` | Base Sepolia | `0xaae2831deee46f4a3ac3226b095c7f3001ef9466a9fe3401507638e2d59d4972` | 1796469397 | `SettingsUpdated`, `Registered` |
+| Swap 10 DEMO to refresh the reference price | Base Sepolia | `0xecba784f2500cf1e0f5056222919533291e6b01273b0e257a18ed89faab4c9ac` | 1796469444 | `Swap` |
+| Reactive: `RefPriceUpdated` 97418981871487520403 | Lasna | `0xebef9b7da742896c83bf21a6c932dcac3fd155b0de1f7090d680b16152e76de4` | 1796469444 | `RefPriceUpdated` |
+| **Hijack:** `DemoOFT.setDelegate(0x3a0A…789d)` | Base Sepolia | `0xa8605ac56be4dddc6da8aa0c3595879b706f54226bc5430db579dae0a8bf70e3` | **1796469645** | `DelegateSet` |
+| Reactive: alarm (reason 3), callback requested, no `S2Armed` | Lasna | `0x2597a61e922fb9b8dc6774b441c69764c1a0f5a3d5866120879fa3e8e010776b` | 1796469645 | `DelegateBaselineSet`, `CallbackRequested` (`originTxHash` = the hijack), `Alarm` |
+| Callback `onAlarm`, 347,248 gas: A 100 DEMO → 9,703 USDC units (minOut 0); B 100 DEMO → 9,684 (minOut 9,253) | Base Sepolia | `0x330f39524f867c59a0f7e22b28e7e7cda67489f2684f754ef5a8fe2dc798574d` | **1796469647** | `AlarmReceived`, 2× `Swap`, 2× `ExitExecuted`, `ExitCompleted` |
+| Reactive: the two exit swaps | Lasna | `0x9369740756be70dec3630bb8ddf08635f92fe95727ec706d15224f8b5d344a0a`, `0xdecd26882daad39d11c50a0ca9275bd019a94f4fe68198b9e90911b99e6d5803` | 1796469646 | `RefPriceUpdated` each |
+| Reactive: run ended | Lasna | `0x5c4ce5cfa5ff433d8f752df07c3bb4c7f8c4a813dbc0da25bcf7a35117fe338d` | 1796469646 | `ExitRunEnded` |
+| Restore: `setDelegate(0x0BbF…160C)` | Base Sepolia | `0x4eeb847fda2638a0ea4d56759719f3f61c40164b20fd6fa747b53729c3b07d4e` | 1796470034 | `DelegateSet` |
+| Reactive: alarm from the restore | Lasna | `0x883890f68fd59813783d27d31acddf87c6c575dc90dd44e77464a391222db625` | 1796470033 | `DelegateBaselineSet`, `CallbackRequested`, `Alarm` |
+| Callback `onAlarm`: nothing sold | Base Sepolia | `0x146b4db08f1a88c7dd3bf6bee33629a75f7c24e308137214e8a5ee5d32117656` | 1796470035 | `AlarmReceived`, `ExitCompleted` |
+| Reactive: run ended | Lasna | `0xd25e031ed8d91e4a9da348a38baeac18ee0b00930e91fc4a1a56fab571dab187` | 1796470034 | `ExitRunEnded` |
+
+**Results:**
+
+- Hijack to exit: **2 s** (1796469645 → 1796469647, Base block timestamps, n = 1). Both holders were sold in one
+  callback (347,248 gas).
+- **Price protection on-chain:** B's swap had minOut 9,253 USDC units, the fresh reference price minus 5%, and returned
+  9,684. A (`AnyPrice`) had minOut 0.
+- Each swap's recipient is the holder's own wallet (`Swap.recipient` in the callback tx).
+- C was not touched: `balanceOf(C)` on DemoOFT is still 100e18 (read 5 Dec, after the run).
+- The delegate alarm did not arm S2, as the code says for reasons 3 and 4.
+- The restore raised a second alarm; the callback sold nothing because A and B were no longer armed.
+
+**Findings:**
+
+1. **The restore is an alarm** (same as Run 3 for peers). A holder armed at that moment would be sold.
+2. **The ladder fallback and the stale-price floor did not run.** Both first attempts succeeded. They are covered by
+   unit, fork and integration tests only.
+3. **The 1 lREACT `depositTo` went to `0x0000000000000000000000000000000000fffFfF`, not to the system contract
+   `0x8888…8888`.** After the run, `reserves(AlarmReactive)` reads 3.4e18 at `0x…fffFfF` and 0 at `0x8888…8888`;
+   `debt` is 0 at both. The contract's own balance keeps paying for reactive txs (1.519 lREACT on 5 Dec, after the
+   run). Whether the Omni system contract can draw on the reserves at `0x…fffFfF` is not verified. Until it is, count
+   only the contract balance as runway.

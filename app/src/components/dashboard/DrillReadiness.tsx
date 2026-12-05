@@ -3,7 +3,7 @@
 import { useQuery } from "@tanstack/react-query";
 import Link from "next/link";
 import type { ReactNode } from "react";
-import { type Address, type PublicClient, formatEther, zeroAddress } from "viem";
+import { type Address, type PublicClient, erc20Abi, formatEther, zeroAddress } from "viem";
 import { useBalance, useReadContracts } from "wagmi";
 import { alarmExecutorAbi, alarmReactiveAbi } from "@/config/abis";
 import { CALLBACK_PROXY, REACTIVE_SYSTEM_CONTRACT, baseSepolia, lasna } from "@/config/chains";
@@ -84,8 +84,19 @@ export function DrillReadiness() {
         window: BASE_LOG_RANGE,
       });
       const users = logs.flatMap((l) => (l.eventName === "Registered" && l.args.baseToken && same(l.args.baseToken, token!) ? [l.args.user as Address] : []));
-      return new Set(users.map((u) => u.toLowerCase())).size;
+      return [...new Set(users.map((u) => u.toLowerCase() as Address))];
     },
+  });
+
+  // What each registered wallet could still be sold for: the executor takes at most min(balance, allowance).
+  const holderList = holders.data ?? [];
+  const holderReads = useReadContracts({
+    allowFailure: true,
+    query: { enabled: Boolean(executor && token) && holderList.length > 0, refetchInterval: 15_000 },
+    contracts: holderList.flatMap((h) => [
+      { chainId: baseSepolia.id, address: token ?? zeroAddress, abi: erc20Abi, functionName: "balanceOf" as const, args: [h] as const },
+      { chainId: baseSepolia.id, address: token ?? zeroAddress, abi: erc20Abi, functionName: "allowance" as const, args: [h, executor ?? zeroAddress] as const },
+    ]),
   });
 
   if (!executor || !reactive || !token) {
@@ -110,7 +121,19 @@ export function DrillReadiness() {
 
   const linked = linkedExecutor !== undefined && same(linkedExecutor, executor);
   const tracked = pair !== undefined && !same(pair[0], zeroAddress);
-  const holderCount = holders.data;
+  const holderCount = holders.data?.length;
+  // Wallets that still have tokens and an allowance for the executor: the ones a hijack would actually sell for.
+  const sellable = holderList.filter((_, i) => {
+    const bal = holderReads.data?.[2 * i];
+    const allow = holderReads.data?.[2 * i + 1];
+    return (
+      bal?.status === "success" &&
+      allow?.status === "success" &&
+      (bal.result as bigint) > BigInt(0) &&
+      (allow.result as bigint) > BigInt(0)
+    );
+  }).length;
+  const holderReadsDone = holderList.length === 0 || (!holderReads.isPending && !holderReads.isError);
 
   const peerNow = t.peerX;
   const peerMatches = peerBase?.[1] && peerNow ? same(peerBase[0], peerNow) : undefined;
@@ -160,6 +183,18 @@ export function DrillReadiness() {
           : holderCount === 0
             ? "No register yet"
             : `${holderCount} registered wallet${holderCount === 1 ? "" : "s"}`,
+    },
+    {
+      id: "sellable",
+      title: "A registered wallet still has tokens and allowance",
+      state: holderReadsDone && sellable > 0 ? "ok" : "todo",
+      detail: !holderReadsDone
+        ? "Reading balances and allowances…"
+        : holderList.length === 0
+          ? "No registered wallet to read"
+          : sellable === 0
+            ? "None of the registered wallets has both, so a hijack would sell nothing. Approve again or send tokens"
+            : `${sellable} of ${holderList.length} registered wallet${holderList.length === 1 ? "" : "s"}`,
     },
     {
       id: "tracked",

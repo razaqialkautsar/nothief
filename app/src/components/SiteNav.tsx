@@ -77,7 +77,7 @@ export function SiteNav() {
               key={item.label}
               href={item.href}
               aria-current={on ? "location" : undefined}
-              className={`relative items-center whitespace-nowrap text-[14px] font-medium text-paper hover:opacity-80 ${hidden ? "hidden" : "hidden md:flex"}`}
+              className={`group/link relative items-center whitespace-nowrap text-[14px] font-medium text-paper transition-opacity duration-200 hover:opacity-90 ${hidden ? "hidden" : "hidden md:flex"}`}
               {...(item.href.startsWith("http") ? { target: "_blank", rel: "noreferrer" } : {})}
             >
               <span
@@ -85,6 +85,11 @@ export function SiteNav() {
                 className={`absolute -left-3 top-1/2 size-1.5 -translate-y-1/2 rounded-full bg-alarm transition-opacity duration-300 ${on ? "opacity-100" : "opacity-0"}`}
               />
               {item.label}
+              {/* a thin line that draws in under the link on hover */}
+              <span
+                aria-hidden="true"
+                className="absolute inset-x-0 -bottom-1 h-px origin-left scale-x-0 bg-paper transition-transform duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover/link:scale-x-100 motion-reduce:transition-none"
+              />
             </a>
           );
         })}

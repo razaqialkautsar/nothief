@@ -3,13 +3,13 @@
 import { useQuery } from "@tanstack/react-query";
 import { usePublicClient } from "wagmi";
 import { baseSepolia, lasna } from "@/config/chains";
-import { ALARM_RUNS, ALARM_RUNS_DOC_URL, type EvidenceStep } from "@/config/gateEvidence";
+import { ALARM_RUNS, ALARM_RUNS_DOC_URL, TX_HASHES_DOC_URL, type EvidenceStep } from "@/config/gateEvidence";
 import { blockUrl, shortHex, txUrl, utc } from "@/lib/explorer";
 import { SourceLink } from "./SourceLink";
 import { ReadError, Reading } from "./ui";
 
 type Timed = EvidenceStep & { block: bigint; timestamp: bigint; success: boolean };
-type RunRead = { label: string; trigger: string; origin: Timed; reactive: Timed; callback: Timed; seconds: number };
+type RunRead = { label: string; trigger: string; executor: string; origin: Timed; reactive: Timed; callback: Timed; seconds: number };
 
 /** Nearest-rank percentile, the same method as `scripts/latency.sh`. */
 function rank(sorted: number[], p: number): number {
@@ -39,7 +39,7 @@ export function LatencyPanel() {
       return Promise.all(
         ALARM_RUNS.map(async (run) => {
           const [origin, reactive, callback] = await Promise.all([time(run.origin), time(run.reactive), time(run.callback)]);
-          return { label: run.label, trigger: run.trigger, origin, reactive, callback, seconds: Number(callback.timestamp - origin.timestamp) };
+          return { label: run.label, trigger: run.trigger, executor: run.executor, origin, reactive, callback, seconds: Number(callback.timestamp - origin.timestamp) };
         }),
       );
     },
@@ -48,7 +48,8 @@ export function LatencyPanel() {
   if (query.isPending) return <Reading what="Reading receipts and block times…" />;
   if (query.isError) return <ReadError error={query.error} />;
 
-  const valid = query.data.filter((r) => r.origin.success && r.callback.success);
+  // The headline is for the real executor only: AlarmProbe swaps nothing, so its runs show the alarm path, not the exit.
+  const valid = query.data.filter((r) => r.executor === "AlarmExecutor" && r.origin.success && r.callback.success);
   const sorted = valid.map((r) => r.seconds).sort((a, b) => a - b);
   const n = sorted.length;
 
@@ -69,7 +70,8 @@ export function LatencyPanel() {
       <p className="-mt-6 max-w-3xl text-sm leading-relaxed text-paper/70">
         Origin event to callback, both on Base Sepolia, from block timestamps (whole seconds, so each value is ±1 s).
         Nearest-rank percentiles, the method of <code>scripts/latency.sh</code>. With n = {n}, p95 is the slowest run, not a
-        tail estimate. The callbacks went to AlarmProbe, which swaps nothing. Runs with the real executor are not measured yet.
+        tail estimate. The figures count only the runs whose callback went to the real AlarmExecutor; the 2 Dec runs went
+        to AlarmProbe, which swaps nothing, and are listed for comparison.
       </p>
 
       <div className="overflow-x-auto">
@@ -89,6 +91,7 @@ export function LatencyPanel() {
                 <td className="py-4 pr-4">
                   <span className="font-semibold">{run.label}</span>
                   <span className="block text-sm text-paper/70">{run.trigger}</span>
+                  <span className="block text-sm text-paper/70">{run.executor}</span>
                 </td>
                 {[run.origin, run.reactive, run.callback].map((step) => (
                   <td key={step.hash} className="py-4 pr-4">
@@ -111,13 +114,17 @@ export function LatencyPanel() {
 
       <ul className="flex list-disc flex-col gap-1.5 pl-5 text-sm leading-relaxed text-paper/70">
         <li>
-          Drills played by the team on 2 Dec 2026. Source: <SourceLink href={ALARM_RUNS_DOC_URL}>docs/gates.md</SourceLink>.
+          Drills played by the team on 2 and 5 Dec 2026. Source: <SourceLink href={ALARM_RUNS_DOC_URL}>docs/gates.md</SourceLink>{" "}
+          and <SourceLink href={TX_HASHES_DOC_URL}>docs/tx-hashes.md</SourceLink>.
         </li>
         <li>
           The Lasna time is shown for order only. Lasna and Base clocks are not aligned to the second, so it is not used in
           the number.
         </li>
-        <li>Gate G5 (the full latency report) adds runs with the real executor; this table grows with them.</li>
+        <li>
+          Each real-executor run is one measurement (n = 1 per trigger). Run 4 sold two wallets in one callback; the other
+          runs sold one.
+        </li>
       </ul>
     </div>
   );

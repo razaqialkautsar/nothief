@@ -3,18 +3,18 @@
 import { useQuery } from "@tanstack/react-query";
 import { usePublicClient } from "wagmi";
 import { baseSepolia, chainById, lasna } from "@/config/chains";
-import { ALARM_RUNS, ALARM_RUNS_DOC_URL, type EvidenceStep } from "@/config/gateEvidence";
+import { ALARM_RUNS, ALARM_RUNS_DOC_URL, TX_HASHES_DOC_URL, type EvidenceStep } from "@/config/gateEvidence";
 import { shortHex, txUrl, utc } from "@/lib/explorer";
 import { SourceLink } from "./SourceLink";
 import { Lamp, ReadError, Reading } from "./ui";
 
-/** The latest S1 alarm in the evidence list: a peer hijack on Base, traced to the callback that starts the exit. */
-const RUN = [...ALARM_RUNS].reverse().find((r) => r.trigger === "S1 peer change")!;
+/** The latest S1 alarm with the real executor: a hijack on Base, traced to the callback that sells. */
+const RUN = [...ALARM_RUNS].reverse().find((r) => r.executor === "AlarmExecutor" && r.trigger !== "S2 fake mint")!;
 
 const STOPS = [
-  { key: "origin", title: "Hijack", note: "setPeer to the attacker" },
+  { key: "origin", title: "Hijack", note: RUN.trigger === "S1 delegate change" ? "setDelegate to a new address" : "setPeer to the attacker" },
   { key: "reactive", title: "Alarm", note: "AlarmReactive sees the change" },
-  { key: "callback", title: "Exit requested", note: "onAlarm reaches the executor" },
+  { key: "callback", title: "Exit", note: "onAlarm sells the holders' tokens to USDC" },
 ] as const;
 
 /**
@@ -48,7 +48,10 @@ export function LastAlarmTrace() {
           Last drill alarm
         </h2>
         <p className="text-sm text-paper/60">
-          Played by the team on testnet · <SourceLink href={ALARM_RUNS_DOC_URL}>docs/gates.md</SourceLink>
+          {RUN.label}, played by the team on testnet ·{" "}
+          <SourceLink href={RUN.label === "Run 3" ? ALARM_RUNS_DOC_URL : TX_HASHES_DOC_URL}>
+            {RUN.label === "Run 3" ? "docs/gates.md" : "docs/tx-hashes.md"}
+          </SourceLink>
         </p>
       </header>
 

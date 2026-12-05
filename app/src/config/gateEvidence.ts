@@ -62,19 +62,22 @@ export const GATES_DOC_URL = "https://github.com/razaqialkautsar/nothief/blob/ma
 /** One alarm or confirmation measured end to end: the origin event, the reactive tx, and the callback. */
 export type AlarmRun = {
   label: string;
-  trigger: "S1 peer change" | "S2 fake mint";
+  trigger: "S1 peer change" | "S1 delegate change" | "S2 fake mint";
+  /** Who received the callback. `AlarmProbe` is a stand-in that swaps nothing; `AlarmExecutor` sells to USDC. */
+  executor: "AlarmProbe" | "AlarmExecutor";
   origin: EvidenceStep;
   reactive: EvidenceStep;
   callback: EvidenceStep;
 };
 
-// `AlarmReactive` on testnet, 2 Dec 2026 (`docs/gates.md`, "AlarmReactive on testnet"). Drills played by the team.
-// The executor was `AlarmProbe`, a stand-in that receives the callback and swaps nothing. Hashes copied from the doc;
-// every time shown is read from the receipt's block on-chain.
+// `AlarmReactive` on testnet. Drills played by the team. Runs 1 and 2 (2 Dec 2026, `docs/gates.md`) went to
+// `AlarmProbe`, which swaps nothing. Run 3 (5 Dec, `docs/gates.md`) and Run 4 (5 Dec, `docs/tx-hashes.md`) went to the
+// real `AlarmExecutor`. Hashes copied from those docs; every time shown is read from the receipt's block on-chain.
 export const ALARM_RUNS: readonly AlarmRun[] = [
   {
     label: "Run 1",
     trigger: "S1 peer change",
+    executor: "AlarmProbe",
     origin: {
       label: "setPeer(40161, AttackerPeer)",
       chainId: baseSepolia.id,
@@ -97,6 +100,7 @@ export const ALARM_RUNS: readonly AlarmRun[] = [
   {
     label: "Run 2",
     trigger: "S1 peer change",
+    executor: "AlarmProbe",
     origin: {
       label: "setPeer(40161, AttackerPeer)",
       chainId: baseSepolia.id,
@@ -119,6 +123,7 @@ export const ALARM_RUNS: readonly AlarmRun[] = [
   {
     label: "Run 2",
     trigger: "S2 fake mint",
+    executor: "AlarmProbe",
     origin: {
       label: "OFTReceived from EID 40161",
       chainId: baseSepolia.id,
@@ -138,7 +143,76 @@ export const ALARM_RUNS: readonly AlarmRun[] = [
       kind: "callback",
     },
   },
+  {
+    label: "Run 3",
+    trigger: "S1 peer change",
+    executor: "AlarmExecutor",
+    origin: {
+      label: "setPeer(40161, AttackerPeer)",
+      chainId: baseSepolia.id,
+      hash: "0x04b98c2e02a1d9dabcf5a4e5707ef27d73025c63307ebf52e2145c08e154ef29",
+      kind: "origin",
+    },
+    reactive: {
+      label: "Alarm, CallbackRequested",
+      chainId: lasna.id,
+      hash: "0xec644b0162db05a447c86dc59418f4760441dfb97dc2c450e7ec76a30d80e10f",
+      kind: "reactive",
+    },
+    callback: {
+      label: "onAlarm, ExitExecuted",
+      chainId: baseSepolia.id,
+      hash: "0x13ece33ae57fcaa9590e82f2096a1927624d1024c7a8758d187143a11c3548e6",
+      kind: "callback",
+    },
+  },
+  {
+    label: "Run 3",
+    trigger: "S2 fake mint",
+    executor: "AlarmExecutor",
+    origin: {
+      label: "OFTReceived from EID 40161",
+      chainId: baseSepolia.id,
+      hash: "0x4475e1c15f4056fe89f832d7c870a0c64c149d46d45a7934fbe327c25aab9810",
+      kind: "origin",
+    },
+    reactive: {
+      label: "S2Confirmed, CallbackRequested",
+      chainId: lasna.id,
+      hash: "0x9c54ddc70e8c2009117fac2ef3092c4c3ff4e01770c548f6b8ee1d6a8184a106",
+      kind: "reactive",
+    },
+    callback: {
+      label: "onConfirm, ExitExecuted",
+      chainId: baseSepolia.id,
+      hash: "0xb388e971617c90a106655abe81b6762d0454754f5c83779bc64f9ffeb18adf55",
+      kind: "callback",
+    },
+  },
+  {
+    label: "Run 4",
+    trigger: "S1 delegate change",
+    executor: "AlarmExecutor",
+    origin: {
+      label: "setDelegate(0x3a0a…789d)",
+      chainId: baseSepolia.id,
+      hash: "0xa8605ac56be4dddc6da8aa0c3595879b706f54226bc5430db579dae0a8bf70e3",
+      kind: "origin",
+    },
+    reactive: {
+      label: "Alarm, CallbackRequested",
+      chainId: lasna.id,
+      hash: "0x2597a61e922fb9b8dc6774b441c69764c1a0f5a3d5866120879fa3e8e010776b",
+      kind: "reactive",
+    },
+    callback: {
+      label: "onAlarm, 2 × ExitExecuted",
+      chainId: baseSepolia.id,
+      hash: "0x330f39524f867c59a0f7e22b28e7e7cda67489f2684f754ef5a8fe2dc798574d",
+      kind: "callback",
+    },
+  },
 ];
 
-export const ALARM_RUNS_DOC_URL =
-  "https://github.com/razaqialkautsar/nothief/blob/main/docs/gates.md#alarmreactive-on-testnet-2-dec-2026";
+export const ALARM_RUNS_DOC_URL = "https://github.com/razaqialkautsar/nothief/blob/main/docs/gates.md";
+export const TX_HASHES_DOC_URL = "https://github.com/razaqialkautsar/nothief/blob/main/docs/tx-hashes.md";

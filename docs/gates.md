@@ -386,10 +386,11 @@ the hash of its origin tx in `originTxHash`, which ties each reactive tx to the 
    `Done`, so nothing was sold. A holder who re-arms with `updateSettings` **before** the restore would be sold by it.
    Drill order: restore first, then re-arm.
 2. **S2 stays armed after the run.** `s2Watch(DemoOFT)` read `(84532, DemoOFT, 40161, true)` after the restore
-   [Fact: `eth_call` on Lasna, 5 Dec 2026]. Every later `OFTReceived` from EID 40161 on Base `DemoOFT`, including
-   normal bridge traffic, costs a reactive tx and an `onConfirm` callback. `onConfirm` only sells holders in
-   `AlarmExited`, so it sells nobody now. `resetRun` does not disarm S2: it only clears `exitRun`, and it reverts when
-   no run is active.
+   [Fact: `eth_call` on Lasna, 5 Dec 2026], because the restore re-armed it. S2 is one-shot
+   (`AlarmReactive._onOftReceived`): the next `OFTReceived` from EID 40161 on Base `DemoOFT`, even a legitimate bridge
+   transfer, disarms it and starts a confirm phase (one reactive tx, one `onConfirm` callback). That phase sells the
+   rest of every holder still in `AlarmExited`. Nobody is in that state now. `resetRun` does not disarm S2: it only
+   clears `exitRun`, and it reverts when no run is active.
 3. **Chain clocks differ by about a second.** Several reactive txs on Lasna have a block timestamp 1 s **before** the
    origin tx on Base or Ethereum Sepolia that caused them (for example `register` at 1796450905, reactive tx at
    1796450904). Latency is therefore taken only between two Base timestamps.

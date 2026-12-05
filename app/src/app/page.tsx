@@ -1,3 +1,4 @@
+import Image from "next/image";
 import { ArrowRightLeft, Eye, Minus, Plus, Siren } from "lucide-react";
 import type { ReactNode } from "react";
 import { ChainRail, type Chain } from "@/components/ChainRail";
@@ -122,14 +123,16 @@ const REGISTER = [
   },
 ];
 
+/**
+ * Official marks in their own colours, from each project's own source: Reactive (Reactive-Network/documentation,
+ * rn-docs-logo-black.svg, icon only), LayerZero (LayerZero-Labs/devtools, logo-light.svg, icon only), Base
+ * (base/brand-kit, Base_square_blue.svg) and Ethereum (the ethereum.org glyph in app/asset/ethereum.png).
+ */
 const BUILT_WITH = [
-  {
-    head: "Reactive Network",
-    desc: "Watches events and fires callbacks. Lasna testnet.",
-  },
-  { head: "LayerZero V2", desc: "The OFT bridge standard we watch." },
-  { head: "Base Sepolia", desc: "Where the exit swap to USDC runs." },
-  { head: "Ethereum Sepolia", desc: "The second chain of the drill token." },
+  { name: "Reactive Network", logo: "/img/brands/reactive.svg", w: 32, h: 32 },
+  { name: "LayerZero", logo: "/img/brands/layerzero.svg", w: 138, h: 241 },
+  { name: "Base", logo: "/img/brands/base.svg", w: 1280, h: 1280 },
+  { name: "Ethereum", logo: "/img/brands/ethereum.png", w: 158, h: 256 },
 ];
 
 const FAQ = [
@@ -327,13 +330,13 @@ export default function Home() {
         <RegisterSteps steps={REGISTER} />
       </section>
 
-      <section className="flex flex-col gap-8 border-b border-paper px-6 py-16 md:px-12">
-        <Eyebrow>Built with</Eyebrow>
-        <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+      <section className="flex flex-col items-center gap-10 bg-paper px-6 pb-16 pt-4 text-ink md:px-12 md:pb-24 md:pt-0">
+        <Eyebrow className="tracking-[0.2em] uppercase text-ink/60">Built with</Eyebrow>
+        <ul className="flex flex-wrap items-center justify-center gap-x-14 gap-y-8">
           {BUILT_WITH.map((b) => (
-            <li key={b.head} className="flex flex-col gap-2 border-t border-paper pt-5">
-              <h3 className="font-display text-[32px]">{b.head}</h3>
-              <p className="text-justify text-[15px] leading-normal">{b.desc}</p>
+            <li key={b.name} className="flex items-center gap-3">
+              <Image src={b.logo} alt="" width={b.w} height={b.h} unoptimized className="h-9 w-auto" />
+              <span className="font-display text-[28px] leading-none">{b.name}</span>
             </li>
           ))}
         </ul>

@@ -122,6 +122,59 @@ function Baked({
   );
 }
 
+/**
+ * Speed lines over the card: [top %, length % of the card, thickness px at 1920, seconds per pass, delay s, tone].
+ * Fixed values, not random, so the server and the browser draw the same thing.
+ */
+const SPEED_LINES: readonly (readonly [number, number, number, number, number, "paper" | "ink" | "alarm"])[] = [
+  [3, 46, 4, 1.3, 0, "paper"],
+  [8, 22, 2, 0.9, 0.6, "ink"],
+  [13, 55, 6, 1.5, 1.1, "paper"],
+  [18, 30, 3, 1.0, 0.3, "alarm"],
+  [23, 40, 2, 1.2, 1.7, "paper"],
+  [28, 26, 2, 0.8, 0.9, "ink"],
+  [33, 60, 5, 1.6, 0.2, "paper"],
+  [38, 34, 3, 1.1, 1.4, "alarm"],
+  [43, 48, 4, 1.4, 2.2, "paper"],
+  [48, 20, 2, 0.7, 0.5, "ink"],
+  [53, 52, 6, 1.5, 1.0, "paper"],
+  [58, 28, 3, 1.0, 1.9, "alarm"],
+  [63, 44, 3, 1.3, 0.1, "paper"],
+  [68, 24, 2, 0.8, 1.3, "ink"],
+  [73, 58, 5, 1.6, 2.4, "paper"],
+  [78, 32, 3, 1.1, 0.7, "alarm"],
+  [83, 46, 4, 1.4, 1.6, "paper"],
+  [88, 22, 2, 0.9, 0.4, "ink"],
+  [93, 50, 4, 1.5, 2.0, "paper"],
+];
+
+/** Thin lines that streak across the card from right to left, so the Doberman reads as moving fast. */
+function SpeedLines() {
+  return (
+    <div
+      aria-hidden="true"
+      className="hl intro-fade overflow-hidden"
+      style={layer([100, 330, 1740, 660], [150, 300, 780, 300], 0.3)}
+    >
+      {SPEED_LINES.map(([top, length, thick, secs, delay, tone]) => (
+        <span
+          key={top}
+          className={`speed-line speed-line-${tone}`}
+          style={
+            {
+              top: `${top}%`,
+              "--len": `${length}%`,
+              "--thick": `${(thick / 19.2).toFixed(3)}cqw`,
+              animationDuration: `${secs}s`,
+              animationDelay: `${delay}s`,
+            } as CSSProperties
+          }
+        />
+      ))}
+    </div>
+  );
+}
+
 const noSubscribe = () => () => {};
 const REDUCED = "(prefers-reduced-motion: reduce)";
 const onMotionChange = (fn: () => void) => {
@@ -196,6 +249,7 @@ export function HeroArt({ lines }: { lines: string[] }) {
       <Baked src="/img/hero/card.webp" wide={[86, 316, 1776, 730]} tall={[140, 290, 800, 329]} depth={0.25} />
       {/* 9:2 Doberman, stretched into motion streaks (wide stage only: the streaks run sideways) */}
       <Baked src="/img/hero/dog-stretch.webp" wide={[197, 0, 1608, 1033]} tall={null} depth={0.35} className="intro-fade" />
+      <SpeedLines />
 
       {/* 14:7 and 14:13: lines right-aligned to x 1100, their tops at 709 and 804. On phones they are centred under the wordmark. */}
       <p data-part="type" className="hero-type absolute inset-0 font-coolvetica text-black">
@@ -252,6 +306,11 @@ export function HeroArt({ lines }: { lines: string[] }) {
           style={layer([345.86, 450.86, 137.133, 137.133], [354.9, 405.7, 90, 90], 0.4)}
         >
           <span className="hero-slash block -rotate-45 bg-[red]" />
+        </span>
+        {/* the sign pulses like a siren every few seconds: two red rings spread out from it */}
+        <span aria-hidden="true" className="hl" style={layer([329, 434, 169, 169], [343.8, 394.6, 111, 111], 0.4)}>
+          <span className="hero-siren" />
+          <span className="hero-siren hero-siren-late" />
         </span>
         <Image
           src="/img/hero/no-entry-ring.svg"

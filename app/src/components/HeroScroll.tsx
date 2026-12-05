@@ -157,7 +157,10 @@ export function HeroScroll() {
       <section aria-label="nothief" className="relative h-svh overflow-hidden bg-paper">
         <div data-part="card" className="absolute inset-0 bg-paper will-change-transform">
           <div ref={stageRef} data-part="stage" className="hero-stage will-change-transform">
-            <HeroArt lines={TAGLINE} />
+            {/* tilts in 3D with the cursor (globals.css); its own box, so the GSAP zoom on the stage is untouched */}
+            <div className="hero-tilt absolute inset-0">
+              <HeroArt lines={TAGLINE} />
+            </div>
           </div>
           <div data-part="dark" className="pointer-events-none absolute inset-0 bg-ink opacity-0" />
         </div>

@@ -71,7 +71,50 @@ body {
 /* Cursor parallax. HeroScroll sets --mx and --my (-1 to 1) on the stage; each layer moves against the cursor by
    its depth --d, in percent of the stage width. Uses `translate`, so it never fights the GSAP scroll transforms. */
 .hl {
-  translate: calc(var(--mx, 0) * var(--d, 0) * -1cqw) calc(var(--my, 0) * var(--d, 0) * -1cqw);
+  translate: calc(var(--mx, 0) * var(--d, 0) * -2cqw) calc(var(--my, 0) * var(--d, 0) * -2cqw);
+}
+/* The whole scene tilts a few degrees towards the cursor. Scaled up a little so the tilted edges stay off screen;
+   only where the parallax runs (a mouse, motion allowed), so phones and still screens keep the exact composition. */
+@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+  .hero-tilt {
+    transform: perspective(120cqw) rotateY(calc(var(--mx, 0) * 2.5deg)) rotateX(calc(var(--my, 0) * -2deg))
+      scale(1.025);
+  }
+}
+
+/* Speed lines: each runs from beyond the right edge of the card to beyond the left, its tail fading out behind. */
+.speed-line {
+  position: absolute;
+  left: 0;
+  width: 100%;
+  height: var(--thick);
+  transform: translateX(100%);
+}
+.speed-line::before {
+  content: "";
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: var(--len);
+  border-radius: 999px;
+  background: linear-gradient(to right, var(--tone), transparent);
+}
+.speed-line-paper {
+  --tone: rgb(255 255 255 / 0.95);
+}
+.speed-line-ink {
+  --tone: rgb(0 0 0 / 0.5);
+}
+.speed-line-alarm {
+  --tone: color-mix(in srgb, var(--color-alarm) 90%, transparent);
+}
+
+/* The no-entry sign as a siren: a red ring spreads from it and fades, twice, then rests. */
+.hero-siren {
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  border: calc(6 / 19.2 * 1cqw) solid red;
+  opacity: 0;
 }
 /* A soft light over the sky that follows the cursor a little. */
 .hero-light {
@@ -114,6 +157,39 @@ body {
   .dog-sway {
     transform-origin: 45% 85%;
     animation: dog-sway 7.3s ease-in-out 1.4s infinite;
+  }
+  .speed-line {
+    animation-name: speed-line;
+    animation-timing-function: cubic-bezier(0.5, 0, 0.75, 0.6);
+    animation-iteration-count: infinite;
+  }
+  .hero-siren {
+    animation: hero-siren 5.5s cubic-bezier(0.22, 1, 0.36, 1) 2s infinite;
+  }
+  .hero-siren-late {
+    animation-delay: 2.35s;
+  }
+}
+@keyframes speed-line {
+  from {
+    transform: translateX(100%);
+  }
+  to {
+    transform: translateX(-60%);
+  }
+}
+@keyframes hero-siren {
+  0% {
+    opacity: 0.7;
+    transform: scale(1);
+  }
+  22% {
+    opacity: 0;
+    transform: scale(2.1);
+  }
+  100% {
+    opacity: 0;
+    transform: scale(2.1);
   }
 }
 @keyframes intro-dog {

@@ -71,11 +71,27 @@ the fake tokens to Base itself; there is no natural arbitrage on testnet.
 
 Only the signal is replicated: the owner sets a new LayerZero delegate. The Sandbox's `approveAndCall` bug is not.
 
+Drill run on 5 Dec 2026 by Aga on Base Sepolia, with two registered wallets, `0x0BbF…160C` and
+`0x8e7F…A26D`. Timestamps are Unix seconds. Every hash was checked with `scripts/check-tx.sh`.
+
 | Step | Chain | Tx | Block timestamp | Key events |
 |---|---|---|---|---|
-| Origin: `DemoOFT.setDelegate(<new address>)`; EndpointV2 emits `DelegateSet` | Base Sepolia or Ethereum Sepolia | no data yet | | `DelegateSet` |
-| Reactive tx: alarm, callback requested | Lasna | no data yet | | `Alarm`, `CallbackRequested` |
-| Callback `onAlarm`: holders sold to USDC | Base Sepolia | no data yet | | `ExitExecuted`, `ExitCompleted` |
+| Origin: `DemoOFT.setDelegate(0x3a0a…789d)`; EndpointV2 emits `DelegateSet` | Base Sepolia | [`0xa8605ac5…70e3`](https://base-sepolia.blockscout.com/tx/0xa8605ac56be4dddc6da8aa0c3595879b706f54226bc5430db579dae0a8bf70e3) | 1796469645 | `DelegateSet` |
+| Reactive tx: alarm (reason 3, delegate on Base), callback requested | Lasna | [`0x2597a61e…776b`](https://lasna.reactscan.net/tx/0x2597a61e922fb9b8dc6774b441c69764c1a0f5a3d5866120879fa3e8e010776b) | 1796469645 | `Alarm`, `CallbackRequested` (`originTxHash` = origin above) |
+| Callback `onAlarm`: both holders sold to USDC in their own wallets | Base Sepolia | [`0x330f3952…574d`](https://base-sepolia.blockscout.com/tx/0x330f39524f867c59a0f7e22b28e7e7cda67489f2684f754ef5a8fe2dc798574d) | 1796469647 | `AlarmReceived`, 2× `ExitExecuted` (100 DEMO → 9,703 and 9,684 USDC units, minOut 0 and 9,253), `ExitCompleted` |
+
+Origin to callback: 2 s (block timestamps, n = 1).
+
+The owner then set the delegate back, which is also a change from the baseline:
+
+| Step | Chain | Tx | Block timestamp | Key events |
+|---|---|---|---|---|
+| Origin: `DemoOFT.setDelegate(0x0BbF…160C)` | Base Sepolia | [`0x4eeb847f…7d4e`](https://base-sepolia.blockscout.com/tx/0x4eeb847fda2638a0ea4d56759719f3f61c40164b20fd6fa747b53729c3b07d4e) | 1796470034 | `DelegateSet` |
+| Reactive tx: alarm, callback requested | Lasna | [`0x883890f6…b625`](https://lasna.reactscan.net/tx/0x883890f68fd59813783d27d31acddf87c6c575dc90dd44e77464a391222db625) | 1796470033 | `Alarm`, `CallbackRequested` |
+| Callback `onAlarm`: nothing left to sell | Base Sepolia | [`0x146b4db0…7656`](https://base-sepolia.blockscout.com/tx/0x146b4db08f1a88c7dd3bf6bee33629a75f7c24e308137214e8a5ee5d32117656) | 1796470035 | `AlarmReceived`, `ExitCompleted`, no `ExitExecuted` |
+
+The Lasna block of the restore is stamped 1 s before its origin block: Lasna and Base clocks are not aligned to the
+second.
 
 ## Not yet recorded
 

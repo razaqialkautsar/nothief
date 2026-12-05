@@ -21,9 +21,10 @@ Read `PRD.md` and `CLAUDE.md` before this file.
   `0xd38884EE5a46E17Ec5861CE1fE9923d0398c98c9` and `AlarmExecutor` on Base Sepolia
   `0xb8D1086b581d118981e25A6AeA2d98542f3B23fE`, both a Sourcify exact match. The Lasna address equals `AttackerPeer` on
   Ethereum Sepolia (same deployer and nonce); always name the chain. All addresses in `deployments/`.
-- **Evidence on-chain:** scenario (b) with S2, full loop with real swaps to USDC (Run 3, 5 Dec, PR #45). Not yet run
-  with the real executor: the delegate drill, scenario (a), price protection (Run 3 used `AnyPrice`), a comparison
-  wallet, false alarm, ordering B.
+- **Evidence on-chain:** scenario (b) with S2, full loop with real swaps to USDC (Run 3, 5 Dec, PR #45); delegate
+  drill with two holders, a minOut enforced on-chain and an unregistered comparison wallet (Run 4, 5 Dec, PR #48).
+  Not yet run with the real executor: scenario (a), false alarm. Batching across callbacks and ordering B are listed
+  as untested limitations in the README.
 - **M13 (self-serve judge drill, `DrillFactory`) is cut** (Razaqi, 5 Dec; first item of the `PRD.md` §16 cut order).
   `docs/drill-guide.md` §2 has the manual path with the existing scripts.
 - **App:** landing page (#44), dashboard screens (#40), Drill screen readiness checks (#41, #43), mobile nav (#42).
@@ -69,6 +70,7 @@ Read `PRD.md` and `CLAUDE.md` before this file.
 | `getCallbacks(txHash)` | Returned `[]` even after the callback was delivered. Use the receiver's events and `CallbackRequested` (origin tx hash) instead | G1 run 1, 26 Nov |
 | Ethereum Sepolia gas | New state costs much more than forge's `prague` simulation: `DemoOFT` creation ~19.9M gas (Base Sepolia ~2.9M), one new storage slot ~140k (Base ~56k). Broadcast with `--skip-simulation` | Failed and successful `BaselineReporter` deploys (`docs/gates.md` G1 finding 5); `cast estimate`, 27 Nov (README "Ethereum Sepolia gas") |
 | Full loop with the real executor | Hijack on Base → `onAlarm` swaps to USDC into the holder's wallet in **2 s**; fake mint lands → `onConfirm` sells the rest in **1 s** (Base block timestamps, n = 1 each). Executor keeps 0 DEMO and 0 USDC | Run 3, 5 Dec (`docs/gates.md`, PR #45) |
+| Delegate drill with the real executor | `setDelegate` on Base → `onAlarm` sells two holders in one callback in **2 s**; one holder's minOut 9,253 USDC units enforced on-chain; an unregistered wallet untouched; restoring the delegate sold nothing | Run 4, 5 Dec (`docs/tx-hashes.md`, PR #48) |
 | Deployed bytecode = `main` | `AlarmReactive` (Lasna) and `AlarmExecutor` (Base Sepolia) are a Sourcify exact match for `e25abd4`. No contract source changed on `main` since | Sourcify, 4 Dec; `git diff e25abd4 main -- contracts`, 5 Dec |
 | Restore is an alarm | Setting the old peer back raised `Alarm` and re-armed S2 | Run 3, 5 Dec |
 | S2 is one-shot | The next `OFTReceived` from the watched EID disarms S2 and starts one confirm phase; `resetRun` does not disarm it | `AlarmReactive._onOftReceived`; `s2Watch` read on Lasna, 5 Dec |
@@ -82,9 +84,11 @@ params (sender, recipient).
 
 ## 3. Not known yet (must be resolved by doing, not guessing)
 
-- Price protection on-chain: the ladder, floor and slippage ran only in unit, fork and integration tests.
-- Batch size on-chain: Run 3 had one holder. Fork estimate: about 4 holders per callback at the 1,000,000 limit.
-- Scenario (a) and the delegate drill with the real executor.
+- Price protection on-chain: Run 4 enforced a slippage minOut. The ladder fallback (half, then the rest) and the
+  stale-price floor ran only in unit, fork and integration tests.
+- Batch size on-chain: Run 4 sold two holders in one callback. Fork estimate: about 4 holders per callback at the
+  1,000,000 limit.
+- Scenario (a) with the real executor.
 - Latency with p50 and p95: only n = 1 per step so far.
 - Whether the default `lzReceive` gas (200,000) is enough toward Ethereum Sepolia (G2 used 400,000 there).
 
@@ -92,13 +96,13 @@ params (sender, recipient).
 
 | # | Task | Owner | Status | Done when |
 |---|---|---|---|---|
-| 1 | Merge Run 3 evidence | Aga reviews #45 (cross-check with his 17-tx table) | Open | #45 merged |
-| 2 | **Delegate drill** with two holders (one `AnyPrice`, one `SecondCap` with a floor, allowance capped at 100 DEMO) and an unregistered comparison wallet. Refresh the price within 1 hour first; restore the delegate before re-arming | Aga runs, Razaqi records | Steps sent 5 Dec | Hashes checked with `check-tx.sh`, in `docs/gates.md` and `docs/tx-hashes.md` |
-| 3 | Top up for the judging window: `AlarmReactive` to about 5 lREACT (`depositTo`, never a plain transfer), `AlarmExecutor` +0.005 ETH | Aga or Razaqi | Now 1.79 lREACT, 0.000995 ETH | Balances read on-chain |
+| 1 | Merge in order #45 → #48 → #46 → #47 | Razaqi | Aga approved #45, #47, #48 | All four merged |
+| 2 | Run 4 (delegate drill) section in `docs/gates.md` | Razaqi, from Aga's 19-tx table | Done in `docs/tx-hashes.md` (#48) | Section in `docs/gates.md` |
+| 3 | Top up for the judging window | Aga | Done: `AlarmReactive` about 5 lREACT (1.59 balance + 3.4 reserves via `depositTo`; the Drill screen shows only the balance). `AlarmExecutor` not topped up, 0.00099 ETH | Balances read on-chain |
 | 4 | Scenario (a): needs an `AttackerPeer` on **Base** | Aga | Not started | Full loop hashes recorded |
-| 5 | False alarm (same peer again) and ordering B | Aga | Not started | Hashes recorded |
+| 5 | False alarm (same peer again). Ordering B is a documented limitation, not tested before submission | Aga | Not started | Hashes recorded |
 | 6 | Latency rows for Run 3 (S1 2 s, S2 1 s) | Bayu | Waits for #45 | In the latency doc and dashboard |
-| 7 | Review the dashboard's fund-moving code (approve, register, report, re-enter) | Razaqi | Not started | Review comments on the PR or a fix |
+| 7 | Dashboard fixes from the fund-moving review (Aga and Razaqi, 5 Dec): approve a small amount or warn instead of the whole balance by default; add a re-arm (`updateSettings`) action on My protection. Also stale screens: last drill alarm, latency, Activity banner, slippage default copy | Bayu | Open | Fix merged and deployed |
 | 8 | Test the dashboard write flows on testnet | Bayu with the team | Not started | Tx hashes from the dashboard |
 | 9 | Write Aga's `AlarmReactive` choices (§5) into `PRD.md` §7.4, §8 and §18 | Aga, Razaqi agrees | Open | `PRD.md` matches the code |
 

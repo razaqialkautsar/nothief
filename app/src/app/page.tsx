@@ -164,7 +164,7 @@ const FOOTER = [
     head: "Product",
     links: [
       { label: "How it works", href: "#how-it-works" },
-      { label: "Run the drill", href: "#drill" },
+      { label: "The drill", href: "#drill" },
       { label: "Launch app", href: LINKS.launchApp },
     ],
   },
@@ -364,16 +364,17 @@ export default function Home() {
       >
         <Eyebrow>Testnet drill</Eyebrow>
         <h2 className="font-display text-[clamp(3.5rem,7.6vw,6.875rem)] leading-none">
-          Play the thief.
+          We play the thief.
           <br />
-          Watch the exit.
+          You watch the exit.
         </h2>
         <p className="max-w-[560px] text-[17px] leading-normal">
-          Hijack a drill token on testnet yourself, then follow every tx from the alarm to the USDC in your wallet.
+          Our team hijacks a drill token on testnet, then every tx is public, from the alarm to the USDC in the
+          holder&apos;s wallet.
         </p>
         <div className="flex flex-wrap justify-center gap-2.5">
           <Cta href={LINKS.drill} tone="alarm">
-            Run the drill
+            Drill readiness
           </Cta>
           <Cta href={LINKS.evidence} tone="paper">
             See the runs
@@ -384,9 +385,9 @@ export default function Home() {
       <footer className="flex flex-col gap-20 overflow-hidden bg-alarm px-6 pt-16 text-ink md:px-12">
         <div className="relative z-10 flex flex-col justify-between gap-12 lg:flex-row">
           <p className="font-display text-[40px] leading-[1.1]">
-            Your tokens leave
+            Bridge hijacked?
             <br />
-            before the thief does.
+            Your tokens exit.
           </p>
           <div className="flex flex-wrap gap-12 md:gap-24">
             {FOOTER.map((col) => (

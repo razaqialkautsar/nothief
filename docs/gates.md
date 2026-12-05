@@ -332,7 +332,7 @@ tail of that input.
 ### Run 3: full loop with the real executor, scenario (b), ordering A (5 Dec 2026)
 
 Run by Aga. One holder: Aga's testnet wallet `0x0BbF…160C` registered 100 DEMO with portion 50%, slippage 5%, mode
-**`AnyPrice`**, floor 0, and no deposit. All 23 txs below succeeded. Each one was read back with `scripts/check-tx.sh`
+**`AnyPrice`**, floor 0, and no deposit. All 24 txs below succeeded. Each one was read back with `scripts/check-tx.sh`
 (status, block timestamp, decoded events) [Fact: the txs below, read 5 Dec 2026]. Every `CallbackRequested` carries
 the hash of its origin tx in `originTxHash`, which ties each reactive tx to the event that caused it.
 
@@ -340,6 +340,7 @@ the hash of its origin tx in `originTxHash`, which ties each reactive tx to the 
 |---|---|---|---|---|
 | `setExecutor(AlarmExecutor)`: 5 static subscriptions (owner tx, not a reactive tx; 77,721 gas) | Lasna | `0x8b2d9ee6880ed4516be1794d535972b9c6f332ed2c5b35ebf7b7542f40c331f3` | 1796450141 | |
 | Fund `AlarmExecutor` with 0.001 ETH for callback fees | Base Sepolia | `0x4ade489b6b71f8c8b2cb454611cc4a3920e17a469fd429d2133dc6bba7bea2fc` | 1796450611 | |
+| `DemoOFT.approve(AlarmExecutor, 100 DEMO)` | Base Sepolia | `0x882ba7050e60c8f79506999c8cea273ab518cba26a2539ae74cd0378ad21e702` | 1796450888 | |
 | `register(DemoOFT, 40161, 5000, 500, AnyPrice, 0)` emits `Registered` | Base Sepolia | `0x6df6f8292db2324f867cf3eaf16d25d5ab774b18898192b8a58169d357664122` | 1796450905 | |
 | reactive: `TokenTracked`, 4 dynamic subscriptions, Base peer and delegate baselines | Lasna | `0xf8c7a4b715dc71927c5191bccc10a5a6e44e23fc4a759d7496032d2b6ef42f51` | 1796450904 | 322,752 |
 | `BaselineReporter.report(DemoOFT, 40245)` | Ethereum Sepolia | `0x43da3ccba464eb156fae93b99426f55becf0eea1d8f92bd0cbbac0798c259e53` | 1796450964 | |

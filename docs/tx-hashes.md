@@ -40,15 +40,21 @@ bash scripts/check-tx.sh lasna <reactive tx hash>
 ## Scenario (b): peer swapped on Base (the GriffinAI pattern)
 
 The owner key of the Base token points the chain-X peer at a fake peer, which then mints fake tokens on Base.
+Run 3 on 5 Dec 2026: one holder (a team wallet) with 100 DEMO, portion 50%, mode `AnyPrice` (so `minOut` was 0: price
+protection was not exercised in this run). Full table with setup txs, gas and findings: [`gates.md`](gates.md), Run 3.
 
 | Step | Chain | Tx | Block timestamp | Key events |
 |---|---|---|---|---|
-| Origin: `DemoOFT.setPeer(40161, AttackerPeer)` | Base Sepolia | no data yet | | `PeerSet` |
-| Reactive tx: alarm, S2 armed, callback requested | Lasna | no data yet | | `Alarm`, `S2Armed`, `CallbackRequested` |
-| Callback `onAlarm`: holders' portion sold to USDC | Base Sepolia | no data yet | | `ExitExecuted`, `ExitCompleted` |
-| Fake mint arrives (S2 origin) | Base Sepolia | no data yet | | `OFTReceived` |
-| Reactive tx: S2 confirmed, callback requested | Lasna | no data yet | | `S2Confirmed`, `CallbackRequested` |
-| Callback `onConfirm`: the rest sold to USDC | Base Sepolia | no data yet | | `ExitExecuted`, `ExitCompleted` |
+| Origin: `DemoOFT.setPeer(40161, AttackerPeer)` | Base Sepolia | [`0x04b98c2e…ef29`](https://base-sepolia.blockscout.com/tx/0x04b98c2e02a1d9dabcf5a4e5707ef27d73025c63307ebf52e2145c08e154ef29) | 1796451227 | `PeerSet` |
+| Reactive tx: alarm, S2 armed, callback requested | Lasna | [`0xec644b01…e10f`](https://lasna.reactscan.net/tx/0xec644b0162db05a447c86dc59418f4760441dfb97dc2c450e7ec76a30d80e10f) | 1796451227 | `Alarm` (reason 1), `S2Armed`, `CallbackRequested` (`originTxHash` = the hijack) |
+| Callback `onAlarm`: 50 DEMO → 0.004864 USDC to the holder | Base Sepolia | [`0x13ece33a…48e6`](https://base-sepolia.blockscout.com/tx/0x13ece33ae57fcaa9590e82f2096a1927624d1024c7a8758d187143a11c3548e6) | 1796451229 | `AlarmReceived`, `Swap` (recipient = holder), `ExitExecuted`, `ExitCompleted` |
+| Fake mint sent by the drill attacker | Ethereum Sepolia | [`0xb0cc468a…f65e`](https://eth-sepolia.blockscout.com/tx/0xb0cc468a5fc0147b3c3af97b11a2c209205c8b239845a80807de65fa4848f65e) | 1796451348 | `FakeMintSent` (500,000 DEMO) |
+| Fake mint arrives (S2 origin) | Base Sepolia | [`0x4475e1c1…9810`](https://base-sepolia.blockscout.com/tx/0x4475e1c15f4056fe89f832d7c870a0c64c149d46d45a7934fbe327c25aab9810) | 1796451421 | `OFTReceived` (srcEid 40161) |
+| Reactive tx: S2 confirmed, callback requested | Lasna | [`0x9c54ddc7…a106`](https://lasna.reactscan.net/tx/0x9c54ddc70e8c2009117fac2ef3092c4c3ff4e01770c548f6b8ee1d6a8184a106) | 1796451420 | `S2Confirmed`, `CallbackRequested` (`originTxHash` = the `OFTReceived` tx) |
+| Callback `onConfirm`: the other 50 DEMO → 0.004859 USDC to the holder | Base Sepolia | [`0xb388e971…df55`](https://base-sepolia.blockscout.com/tx/0xb388e971617c90a106655abe81b6762d0454754f5c83779bc64f9ffeb18adf55) | 1796451422 | `ConfirmReceived`, `Swap` (recipient = holder), `ExitExecuted`, `ExitCompleted` |
+
+Measured from Base block timestamps (n = 1 each): hijack → first sale **2 s**; fake tokens minted → second sale
+**1 s**. Half of the position was sold 192 s before the fake tokens existed on Base.
 
 ## Scenario (a): peer swapped on chain X
 
@@ -73,7 +79,7 @@ Only the signal is replicated: the owner sets a new LayerZero delegate. The Sand
 
 ## Not yet recorded
 
-- Latency (p50, p95, n) for these contracts: no data yet. Earlier gate runs with `AlarmProbe` are in
-  [`gates.md`](gates.md); they did not swap anything.
+- Latency with p50 and p95: only n = 1 per step so far (scenario (b) above). Earlier gate runs with `AlarmProbe` are
+  in [`gates.md`](gates.md); they did not swap anything.
 - Unregistered comparison wallet next to a protected one: no data yet.
 - False alarm (same peer set again) and re-entry with `updateSettings`: no data yet.

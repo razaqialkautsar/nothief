@@ -34,7 +34,7 @@ export function RegisterForm() {
   const [mode, setMode] = useState<number>(1);
   const [floor, setFloor] = useState("");
   const [deposit, setDeposit] = useState("0");
-  const [approval, setApproval] = useState<"balance" | "custom">("balance");
+  const [approval, setApproval] = useState<"balance" | "custom">("custom");
   const [customApproval, setCustomApproval] = useState("");
 
   const portionBps = percentToBps(portion, 1, BPS);
@@ -262,17 +262,17 @@ export function RegisterForm() {
             <Step n="1" title="Approve the executor">
               <div className="flex flex-col gap-2 text-sm">
                 <label className="flex items-center gap-2.5">
+                  <input type="radio" className="accent-alarm" checked={approval === "custom"} onChange={() => setApproval("custom")} />
+                  An amount I choose
+                </label>
+                <label className="flex items-center gap-2.5">
                   <input type="radio" className="accent-alarm" checked={approval === "balance"} onChange={() => setApproval("balance")} />
-                  My balance now
+                  My whole balance now
                   {t.balance !== undefined && t.decimals !== undefined ? (
                     <span className="text-paper/60">
                       ({shortDecimal(formatUnits(t.balance, t.decimals))} {sym})
                     </span>
                   ) : null}
-                </label>
-                <label className="flex items-center gap-2.5">
-                  <input type="radio" className="accent-alarm" checked={approval === "custom"} onChange={() => setApproval("custom")} />
-                  Another amount
                 </label>
                 {approval === "custom" ? (
                   <input
@@ -291,7 +291,9 @@ export function RegisterForm() {
                   <p className="text-paper/60">
                     This approves your whole balance now. If you hold more than you want protected, use another amount.
                   </p>
-                ) : null}
+                ) : (
+                  <p className="text-paper/60">Enter how much you want protected. You can approve again later to change it.</p>
+                )}
               </div>
               <Button disabled={!canWrite || approveAmount === undefined || approveTx.busy} onClick={approve} tone="paper">
                 {approveTx.busy ? "Approving…" : "Approve"}

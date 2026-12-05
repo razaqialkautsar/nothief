@@ -242,7 +242,7 @@ depth.
 | M10 | DVN 1-of-1 warning at registration (read-only) |
 | M11 | Drill scenarios (b) and (a) on testnet, with tx hashes in the README |
 | M12 | Drill script judges can run (3a ii), an unregistered comparison wallet (3b), ordering B shown even if not caught (3c), false alarm and re-entry (3d) |
-| M13 | **Self-serve judge drill** (built last): a judge deploys their own demo OFT, registers it, and triggers `setPeer` from their own wallet |
+| M13 | **Self-serve judge drill** (built last): a judge deploys their own demo OFT, registers it, and triggers `setPeer` from their own wallet. **Cut for the submission** (decided by Razaqi, 5 Dec 2026, first item of the §16 cut order): `DrillFactory` is not built. A judge follows the manual path in `docs/drill-guide.md` §2 with the existing scripts |
 | M14 | Latency measurement: p50, p95, and n, using timestamps |
 
 ### 6.2 Stretch (only after the MVP works end to end)
@@ -298,7 +298,7 @@ public Unichain RPCs).]
 | `BaselineReporter` | Chain X | Permissionless. Reads the chain-X token's `peers(eid)` and `endpoint.delegates(token)` and emits them as a baseline event |
 | `DemoOFT` | Base Sepolia + chain X | A real LayerZero V2 OFT built by the team, used for the drills |
 | `AttackerPeer` | Chain X (scenario b) or Base (scenario a) | Drill-only fake peer that sends mint messages after the peer is swapped |
-| `DrillFactory` | Base Sepolia + chain X | Self-serve judge drill (M13): deploys a demo OFT owned by the caller |
+| `DrillFactory` | Base Sepolia + chain X | Self-serve judge drill (M13): deploys a demo OFT owned by the caller. **Not built** (M13 cut, 5 Dec 2026) |
 | DEX pool | Base Sepolia | DemoOFT/USDC pool created and seeded by the team (G6) |
 | Dashboard | Browser only | Next.js app. Reads chain data over RPC and sends transactions from the user's wallet. No backend |
 | Scripts | Developer machine | Deploy, drill runner, gate experiments, latency measurement. Not part of the core loop |
@@ -514,7 +514,8 @@ Events: `Registered`, `Progress`, `ExitCompleted` (`IAlarmExecutor`), `SettingsU
   are emitted on receive [Fact: `OFT.sol`, `OFTCore.sol`]. No custom backdoors.
 - `AttackerPeer`: drill-only. Labeled clearly in code and README.
 - `DrillFactory`: deploys a `DemoOFT` owned by the caller, wires peers, and seeds a small pool position if needed.
-  It needs per-wallet limits. Callback costs are covered by the judge's own protection deposit.
+  It needs per-wallet limits. Callback costs are covered by the judge's own protection deposit. **Not built:** M13 was
+  cut on 5 Dec 2026 (§6.1).
 - LayerZero contracts use `pragma solidity ^0.8.20`. `reactive-lib-omni` uses `^0.8.29` [Fact: source files]. Pin
   one compiler version that satisfies both.
 
@@ -542,7 +543,7 @@ change it]. Frontend only. Reads events over RPC and sends transactions from the
 | **Latency** | Per alarm: origin event time, reactive tx time, callback time. p50, p95, n |
 | **Health** | `debt()` and `reserves()` for `AlarmReactive` and `AlarmExecutor`, with a red indicator below a threshold [Fact: a contract in debt stops without an error] |
 | **Re-enter** | One-click USDC → token swap from the user's wallet |
-| **Drill** (M13) | Self-serve judge drill: deploy my demo token, register, trigger `setPeer` or `setDelegate`, watch the loop. Labeled as a drill |
+| **Drill** (M13) | Self-serve judge drill: deploy my demo token, register, trigger `setPeer` or `setDelegate`, watch the loop. Labeled as a drill. Deploying a token from the dashboard is cut with M13 (5 Dec 2026) |
 
 UX rules:
 - Every number shown links to its on-chain source (tx hash or contract read).
@@ -599,7 +600,7 @@ alarm-token/
 │   │   ├── reporter/BaselineReporter.sol
 │   │   ├── demo/DemoOFT.sol
 │   │   ├── demo/AttackerPeer.sol
-│   │   ├── demo/DrillFactory.sol
+│   │   ├── demo/DrillFactory.sol      (not built: M13 cut)
 │   │   ├── interfaces/
 │   │   └── libraries/
 │   ├── test/
@@ -746,7 +747,9 @@ Full register: `catatan-risiko-alarm-token.md` (A fatal, B score-reducing, C tra
 - [ ] Latency report with p50, p95, and n, measured with timestamps.
 - [ ] Executor invariant tests pass in CI.
 - [ ] Dashboard shows health (`debt`/`reserves`) and has no placeholder data.
-- [ ] Drill runner script works from a clean clone with the judge's own keys.
+- [ ] Drill runner script works from a clean clone with the judge's own keys. **Partly (5 Dec 2026):** one forge script
+      per step exists (`docs/drill-guide.md` §2), but there is no single runner and no one outside the team has run
+      the whole sequence. Without `DrillFactory` (M13 cut) the judge deploys and wires their own tokens and pool.
 - [ ] Video under 3 minutes, every claim backed by Section 2 or our own measurements.
 - [ ] Track chosen per Section 4.4.
 - [ ] Contracts funded to stay active through the judging window.

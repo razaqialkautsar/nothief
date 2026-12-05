@@ -721,7 +721,7 @@ Full register: `catatan-risiko-alarm-token.md` (A fatal, B score-reducing, C tra
 | # | Item | Default until decided | Decided by / when |
 |---|---|---|---|
 | 1 | Questions to organizers. **Answered:** ESC with Ethereum Sepolia: no, ESC covers only Unichain Sepolia + Base Sepolia via Lasna, so Ethereum Sepolia means SIFI [Fact: Reactive DevRel, Telegram, 23 Nov]. **Still open:** self-seeded pool; track choice at submission; team size; judging window; deadline time zone | Open parts deferred. Defaults: own pool, submit 4 Dec, keep contracts funded for days after | Team, before submission |
-| 2 | Approval policy (B5): approval = balance at registration, unlimited, or user choice | User choice, default "balance at registration" with an "X of Y protected" view | Team, before coding registration |
+| 2 | Approval policy (B5): approval = balance at registration, unlimited, or user choice | User choice, no default amount (the user types it), with an "X of Y protected" view. Changed 5 Dec 2026 after Aga's dashboard review (approving the whole balance is not a safe default) | Team, before coding registration |
 | 3 | Chain X | Ethereum Sepolia (team decision, 25 Nov). Unichain Sepolia only if ESC is reopened; keep chain X a config value | G2 |
 | 4 | Uniswap v3 or v4 | Per G6 | G6 |
 | 5 | S2 "large amount" threshold (the reactive contract cannot read `totalSupply` [Inference]) | Any `OFTReceived` from the changed EID after S1 counts | G3 |

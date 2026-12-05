@@ -60,6 +60,7 @@ export function DrillReadiness() {
         functionName: "delegateBaseline",
         args: [BigInt(baseSepolia.id), token ?? zeroAddress],
       },
+      { chainId: lasna.id, address: REACTIVE_SYSTEM_CONTRACT, abi: payerAbi, functionName: "reserves", args: [reactive ?? zeroAddress] },
     ],
   });
   const baseReads = useReadContracts({
@@ -117,6 +118,7 @@ export function DrillReadiness() {
   const pair = pick<readonly [Address, number, number, Address, boolean]>(2);
   const peerBase = pick<readonly [`0x${string}`, boolean]>(3);
   const delegateBase = pick<readonly [Address, boolean]>(4);
+  const reactiveReserves = pick<bigint>(5);
   const proxyDebt = baseReads.data?.[0]?.status === "success" ? (baseReads.data[0].result as bigint) : undefined;
 
   const linked = linkedExecutor !== undefined && same(linkedExecutor, executor);
@@ -169,8 +171,8 @@ export function DrillReadiness() {
     {
       id: "reactive-funds",
       title: "AlarmReactive holds lREACT and owes nothing",
-      state: reactiveDebt === BigInt(0) && (reactiveBalance.data?.value ?? BigInt(0)) > BigInt(0) ? "ok" : "todo",
-      detail: `${formatEther(reactiveBalance.data?.value ?? BigInt(0))} lREACT, debt() ${reactiveDebt === undefined ? "unread" : formatEther(reactiveDebt)}`,
+      state: reactiveDebt === BigInt(0) && (reactiveBalance.data?.value ?? BigInt(0)) + (reactiveReserves ?? BigInt(0)) > BigInt(0) ? "ok" : "todo",
+      detail: `${formatEther(reactiveBalance.data?.value ?? BigInt(0))} lREACT in its balance, ${reactiveReserves === undefined ? "reserves unread" : `${formatEther(reactiveReserves)} in reserves`}, debt() ${reactiveDebt === undefined ? "unread" : formatEther(reactiveDebt)}`,
     },
     {
       id: "holder",

@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import { LINKS, NAV } from "@/lib/links";
 import { Cta } from "./Cta";
+import { MobileMenu } from "./MobileMenu";
 import { Wordmark } from "./Wordmark";
 
 /** In-page sections the nav marks as active while they are on screen. */
@@ -65,9 +66,9 @@ export function SiteNav() {
       className="fixed left-1/2 top-4 z-50 flex h-[55px] w-[calc(100%-2rem)] -translate-x-1/2 items-center justify-between overflow-hidden rounded-[30px] border-[0.94px] border-paper bg-ink py-[7.5px] pl-[30px] pr-[9px] transition-[width,top] duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] md:w-[calc(100%-113px)] data-[compact]:top-3 data-[compact]:w-[min(560px,calc(100%-2rem))] md:data-[compact]:w-[min(560px,calc(100%-2rem))] motion-reduce:transition-none"
     >
       <a href="#" className="flex-none text-paper">
-        <Wordmark className="block h-6 w-auto" />
+        <Wordmark className="block h-[18px] w-auto" />
       </a>
-      <div className="flex items-center gap-[26px]">
+      <div className="flex items-center gap-2 md:gap-[26px]">
         {NAV.map((item) => {
           const on = item.href === `#${active}`;
           const hidden = compact && !COMPACT.has(item.label);
@@ -90,6 +91,16 @@ export function SiteNav() {
         <Cta href={LINKS.launchApp} tone="alarm" className="!rounded-[30px] !px-[15px] !py-[7px] !text-[14px]">
           Launch app
         </Cta>
+        <MobileMenu
+          items={NAV}
+          home="#"
+          buttonClassName="md:hidden -mr-1"
+          action={
+            <Cta href={LINKS.launchApp} tone="alarm" className="w-full justify-center py-5 text-lg">
+              Launch app
+            </Cta>
+          }
+        />
       </div>
       <span
         ref={bar}

@@ -183,8 +183,8 @@ The page alternates dark and light. Keep that rhythm when adding a section.
 - Fixed pill, 55px high, 16px from the top (`top-4`, compact: `top-3`), `rounded-[30px]`, 0.94px white border, black fill. Width `calc(100% - 2rem)` (desktop: `calc(100% - 113px)`).
 - Over the hero it is wide. After the hero it becomes compact (`min(560px, …)`) and moves to `top: 12px`.
 - Shows the hero wordmark on the left, all white (`components/Wordmark.tsx`: the hero SVG plus the no-entry ring as
-  the "o", in `currentColor`), 24px high.
-- Links: 14px, medium. Hidden on mobile. On compact, only "How it works", "Drill" and "GitHub" remain.
+  the "o", in `currentColor`), 18px high.
+- Links: 14px, medium. Below `md` they move into the menu (`components/MobileMenu.tsx`): a hamburger after "Launch app" opens a full-screen black sheet with the links at `clamp(2.25rem, 10.5vw, 3.5rem)` and a full-width "Launch app" at the foot. A native `<dialog>`; gsap wipes the sheet down and staggers the links in; Escape and the close button run the wipe back. No motion with reduced motion. On compact, only "How it works", "Drill" and "GitHub" remain.
 - Active section: a 6px orange dot to the left of the link (`aria-current="location"`).
 - Page progress: a 2px orange bar along the bottom, inset 24px from each side.
 - "Launch app" is the Cta in the alarm tone, pill shape.
@@ -388,9 +388,10 @@ Direction (unslop pass, 3 Dec 2026):
 - **Signature:** the lamp (`Lamp` in `components/dashboard/ui.tsx`): a small orange dot on what is live or alarmed, a
   hollow ring otherwise. Used only there, never as decoration.
 
-- **Shell:** one bar: the white wordmark (24px high, `components/Wordmark.tsx`), the screen tabs in the landing nav's
-  pill shape (`rounded-[30px]`, active tab paper fill / ink text, centred), the wallet on the right. Below `lg` the
-  tabs drop to their own scrolling row. No network chip. Seven tabs: Overview, Register, My protection, Activity, Latency, Re-enter, Drill.
+- **Shell:** one bar: the white wordmark (18px high, `components/Wordmark.tsx`), the screen tabs in the landing nav's
+  pill shape (`rounded-[30px]`, active tab paper fill / ink text, centred), the wallet on the right. The white pill
+  slides to the new tab with gsap (0.55 s). Below 1100px the tabs are replaced by a hamburger next to the wallet that
+  opens the same full-screen menu as the landing. Each screen fades in on navigation (`template.tsx`, 0.4 s, opacity only). No network chip. Seven tabs: Overview, Register, My protection, Activity, Latency, Re-enter, Drill.
 - **Headings:** Poppins 600 on the dashboard (`.dash .font-display`), no trailing period. Page title
   `clamp(2.25rem, 4.4vw, 3.5rem)`, one short phrase ("The loop on testnet").
 - **Panels:** `rounded-2xl`, 1px `paper/15` border, no shadow. Headings 24px. Register uses plain titles (Token,
@@ -412,8 +413,7 @@ Direction (unslop pass, 3 Dec 2026):
   `role="alert"`. A plain "all good" note is a hairline box with a hollow lamp. Dashed outline = "No data yet." empty
   state. White on `#EA7600` is about 3.0:1, below AA for body text: a team choice, see §1.4.
 - **Phones and laptops (below `xl`, checked at 370 to 390px and 1164px):** wordmark and wallet share the first row;
-  the wallet chip drops the network name and Disconnect becomes an `X` icon, so the seven tabs fit. The tabs scroll sideways under them and keep the current tab
-  centred. Fact lists stack the label above the value. Full addresses wrap (`break-all`). No screen scrolls sideways.
+  the wallet chip drops the network name and Disconnect becomes an `X` icon. The seven screens live in the menu (current one marked with the orange lamp). Fact lists stack the label above the value. Full addresses wrap (`break-all`). No screen scrolls sideways.
 - **Activity:** one timeline for both chains, newest first: `AlarmReactive` on Lasna and `AlarmExecutor` on Base
   Sepolia. Lamp colours: orange for an alarm or a failed sell, white for a callback or a sell, hollow for the rest.
 - **"Expansion?":** an orange badge on a My protection card when `AlarmReactive` armed S2 for an EID that is not the
@@ -426,3 +426,12 @@ Direction (unslop pass, 3 Dec 2026):
   drill (M13) needs `DrillFactory`, which is not in the repo yet.
 - **Browser surfaces (`.dash`):** orange text selection, 2px orange focus ring, tabular numerals in tables and lists.
 - **Data rule:** every value is an on-chain read or a tx and links to the explorer (`SourceLink`).
+
+## Landing on phones
+
+- Below `md` the hero uses its own portrait stage (1080 x 1920, `.hero-stage` in globals.css): the wordmark card on top
+  with the tagline centred under it, the Doberman face in the middle, clouds at the edges. From `md` it is the 1920 x 1080
+  Figma frame. One DOM serves both: each layer sets its wide and phone box as custom properties (`layer()` in
+  `HeroArt.tsx`) and `.hl` picks the pair. The stretched Doberman and the mirrored birds are wide-only.
+- The scroll story is the same on both; the wordmark leaves upwards on phones and sideways on wide screens, and the zoom
+  targets the nose on each stage (`HeroScroll.tsx`). "Automatically." is smaller below `md`.

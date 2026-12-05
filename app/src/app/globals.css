@@ -13,6 +13,8 @@
 }
 
 html {
+  /* Keep the scrollbar track reserved, so the bar and tabs do not shift when a page is short enough to have none. */
+  scrollbar-gutter: stable;
   background: var(--color-ink);
   color: var(--color-paper);
 }
@@ -29,15 +31,72 @@ body {
   letter-spacing: -0.02em;
 }
 
-/* Hero stage: the 1920 x 1080 Figma frame, scaled to cover the viewport so the composition never distorts. */
+/* Hero stage. Phones: our own 1080 x 1920 portrait frame (wordmark above, Doberman in the middle). From md: the
+   1920 x 1080 Figma frame. Either one is scaled to cover the viewport so the composition never distorts. */
 .hero-stage {
   position: absolute;
   left: 50%;
   top: 50%;
-  width: max(100vw, calc(100svh * 1920 / 1080));
-  aspect-ratio: 1920 / 1080;
+  width: max(100vw, calc(100svh * 1080 / 1920));
+  aspect-ratio: 1080 / 1920;
   translate: -50% -50%;
   container-type: inline-size;
+  --sky-b: 0px;
+}
+@media (min-width: 768px) {
+  .hero-stage {
+    width: max(100vw, calc(100svh * 1920 / 1080));
+    aspect-ratio: 1920 / 1080;
+    --sky-b: calc(11.88 / 19.2 * 100cqw);
+  }
+}
+
+/* A layer on the stage: the phone box by default, the Figma box from md (both set as custom properties in HeroArt). */
+.hl {
+  position: absolute;
+  left: var(--tl);
+  top: var(--tt);
+  width: var(--tw);
+  height: var(--th);
+}
+@media (min-width: 768px) {
+  .hl {
+    left: var(--wl);
+    top: var(--wt);
+    width: var(--ww);
+    height: var(--wh);
+  }
+}
+
+/* The tagline under the wordmark: centred on phones, right-aligned to x 1100 of the Figma frame from md. */
+.hero-type {
+  font-size: calc(52 / 10.8 * 1cqw);
+}
+.hero-tag {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: var(--tt);
+  text-align: center;
+}
+.hero-slash {
+  width: calc(105.7 / 10.8 * 1cqw);
+  height: calc(21.6 / 10.8 * 1cqw);
+}
+@media (min-width: 768px) {
+  .hero-type {
+    font-size: calc(79.106 / 19.2 * 1cqw);
+  }
+  .hero-tag {
+    left: auto;
+    right: calc((1920 - 1100) / 19.2 * 1cqw);
+    top: var(--wt);
+    text-align: right;
+  }
+  .hero-slash {
+    width: calc(161 / 19.2 * 1cqw);
+    height: calc(32.935 / 19.2 * 1cqw);
+  }
 }
 
 /* Chain rail links: a dashed line that flows toward the next chain, and a signal dot that runs along it once per
@@ -238,4 +297,22 @@ body {
    hierarchy (unslop type pass, agreed 3 Dec). */
 .dash .font-display {
   font-weight: 600;
+}
+
+/* Dashboard screens fade in when the route changes. Opacity only, and not at all with reduced motion. */
+@keyframes page-fade {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+.page-fade {
+  animation: page-fade 0.4s ease-out both;
+}
+@media (prefers-reduced-motion: reduce) {
+  .page-fade {
+    animation: none;
+  }
 }

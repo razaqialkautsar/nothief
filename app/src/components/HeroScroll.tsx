@@ -11,6 +11,8 @@ gsap.registerPlugin(ScrollTrigger, useGSAP);
 
 /** The Doberman's nose in the Figma hero (about x 1240, y 662 of 1920 x 1080): the zoom target. */
 const NOSE_ORIGIN = `${(1240 / 1920) * 100}% ${(662 / 1080) * 100}%`;
+/** The same nose on the phone stage (1080 x 1920): the Doberman box is x 90, y 640, 900 x 1408, nose at 0.169 / 0.674 of it. */
+const NOSE_ORIGIN_TALL = `${((90 + 0.169 * 900) / 1080) * 100}% ${((640 + 0.674 * 1408) / 1920) * 100}%`;
 
 /** Scroll length of the pinned hero, in viewport heights. Most of it goes to the running sentence. */
 const PIN_VIEWPORTS = 6;
@@ -34,7 +36,9 @@ export function HeroScroll() {
       const el = root.current;
       if (!el) return;
       const mm = gsap.matchMedia();
-      mm.add("(prefers-reduced-motion: no-preference)", () => {
+      // The same scroll story on both stages. They differ in where the nose is and where the wordmark leaves to:
+      // sideways on the wide stage, upwards on the phone stage.
+      const build = (tall: boolean) => {
         el.dataset.animated = "true";
         const q = gsap.utils.selector(el);
         const [card, stage, dark, headline, last, blackout] = [
@@ -47,7 +51,7 @@ export function HeroScroll() {
         ].map((name) => q(`[data-part="${name}"]`)[0]);
         const line = q('[data-part="line"]')[0];
 
-        gsap.set(stage, { transformOrigin: NOSE_ORIGIN });
+        gsap.set(stage, { transformOrigin: tall ? NOSE_ORIGIN_TALL : NOSE_ORIGIN });
         gsap.set(headline, { autoAlpha: 0 });
 
         const tl = gsap.timeline({
@@ -65,7 +69,11 @@ export function HeroScroll() {
         // 01-02 (0-10%): hold on the hero, so it can be read.
         // 03 (10-37%): zoom into the nose; the wordmark and the lines slide out.
         tl.to(stage, { scale: 3, ease: "power3.in", duration: 0.27 }, 0.1);
-        tl.to(q('[data-part="type"]'), { xPercent: -45, ease: "power2.in", duration: 0.27 }, 0.1);
+        tl.to(
+          q('[data-part="type"]'),
+          tall ? { yPercent: -30, ease: "power2.in", duration: 0.27 } : { xPercent: -45, ease: "power2.in", duration: 0.27 },
+          0.1,
+        );
         // 04 (37-44%): into the dark.
         tl.to(stage, { scale: 12, ease: "power2.in", duration: 0.07 }, 0.37);
         tl.to(dark, { opacity: 1, duration: 0.07 }, 0.37);
@@ -97,7 +105,9 @@ export function HeroScroll() {
         return () => {
           delete el.dataset.animated;
         };
-      });
+      };
+      mm.add("(prefers-reduced-motion: no-preference) and (min-width: 768px)", () => build(false));
+      mm.add("(prefers-reduced-motion: no-preference) and (max-width: 767px)", () => build(true));
     },
     { scope: root },
   );
@@ -128,7 +138,7 @@ export function HeroScroll() {
           </span>
           <span
             data-part="last"
-            className="relative z-[1] block text-alarm will-change-transform group-data-[animated=true]:absolute group-data-[animated=true]:inset-0 group-data-[animated=true]:flex group-data-[animated=true]:items-center group-data-[animated=true]:justify-center group-data-[animated=true]:text-[clamp(3.5rem,12vw,15rem)]"
+            className="relative z-[1] block text-alarm will-change-transform group-data-[animated=true]:absolute group-data-[animated=true]:inset-0 group-data-[animated=true]:flex group-data-[animated=true]:items-center group-data-[animated=true]:justify-center group-data-[animated=true]:text-[clamp(2.5rem,10.5vw,15rem)] group-data-[animated=true]:md:text-[clamp(3.5rem,12vw,15rem)]"
           >
             {PAYOFF}
           </span>

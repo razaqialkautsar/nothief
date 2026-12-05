@@ -390,7 +390,7 @@ Direction (unslop pass, 3 Dec 2026):
 
 - **Shell:** one bar: the white wordmark (24px high, `components/Wordmark.tsx`), the screen tabs in the landing nav's
   pill shape (`rounded-[30px]`, active tab paper fill / ink text, centred), the wallet on the right. Below `lg` the
-  tabs drop to their own scrolling row. No network chip. "Drill" is listed, disabled ("Not live yet").
+  tabs drop to their own scrolling row. No network chip. Seven tabs: Overview, Register, My protection, Activity, Latency, Re-enter, Drill.
 - **Headings:** Poppins 600 on the dashboard (`.dash .font-display`), no trailing period. Page title
   `clamp(2.25rem, 4.4vw, 3.5rem)`, one short phrase ("The loop on testnet").
 - **Panels:** `rounded-2xl`, 1px `paper/15` border, no shadow. Headings 24px. Register uses plain titles (Token,
@@ -411,12 +411,18 @@ Direction (unslop pass, 3 Dec 2026):
   (executor not deployed, blockers), and alarms (debt, 1-of-1 DVN, changed baseline), which are also semibold and
   `role="alert"`. A plain "all good" note is a hairline box with a hollow lamp. Dashed outline = "No data yet." empty
   state. White on `#EA7600` is about 3.0:1, below AA for body text: a team choice, see §1.4.
-- **Phones (below `sm`, checked at 370 to 390px):** wordmark and wallet share the first row; the wallet chip drops
-  the network name and Disconnect becomes an `X` icon. The tabs scroll sideways under them and keep the current tab
+- **Phones and laptops (below `xl`, checked at 370 to 390px and 1164px):** wordmark and wallet share the first row;
+  the wallet chip drops the network name and Disconnect becomes an `X` icon, so the seven tabs fit. The tabs scroll sideways under them and keep the current tab
   centred. Fact lists stack the label above the value. Full addresses wrap (`break-all`). No screen scrolls sideways.
 - **Activity:** one timeline for both chains, newest first: `AlarmReactive` on Lasna and `AlarmExecutor` on Base
   Sepolia. Lamp colours: orange for an alarm or a failed sell, white for a callback or a sell, hollow for the rest.
 - **"Expansion?":** an orange badge on a My protection card when `AlarmReactive` armed S2 for an EID that is not the
   token's own pair, with a notice that links the Lasna tx and Re-enter.
+- **Drill:** a readiness list read from the chain, no buttons that send anything. Nine checks (executor linked,
+  executor and AlarmReactive funded and out of debt, a holder registered, token tracked, baselines recorded, peer and
+  delegate still equal to the baseline). Orange lamp = not ready yet, hollow = ready. Once a peer or delegate differs
+  from its baseline the headline reads "A hijack is in effect". The hijack itself is a drill transaction played by the
+  team from the token owner's wallet (CLAUDE.md §3: no attack button, no owner key in the app). The self-serve judge
+  drill (M13) needs `DrillFactory`, which is not in the repo yet.
 - **Browser surfaces (`.dash`):** orange text selection, 2px orange focus ring, tabular numerals in tables and lists.
 - **Data rule:** every value is an on-chain read or a tx and links to the explorer (`SourceLink`).

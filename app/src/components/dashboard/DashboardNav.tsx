@@ -11,9 +11,10 @@ const ITEMS = [
   { href: "/dashboard/activity", label: "Activity" },
   { href: "/dashboard/latency", label: "Latency" },
   { href: "/dashboard/reenter", label: "Re-enter" },
+  { href: "/dashboard/drill", label: "Drill" },
 ] as const;
 
-/** Screen tabs (PRD.md §9). The self-serve drill (M13) is built last, so it is listed but not a link yet. */
+/** Screen tabs (PRD.md §9). Drill is the readiness check; the self-serve judge drill (M13) needs DrillFactory. */
 export function DashboardNav() {
   const pathname = usePathname();
   const nav = useRef<HTMLElement>(null);
@@ -47,15 +48,6 @@ export function DashboardNav() {
             </li>
           );
         })}
-        <li>
-          <span
-            aria-disabled="true"
-            title="Not live yet"
-            className="block cursor-not-allowed whitespace-nowrap rounded-full px-4 py-2 text-sm lg:px-3 2xl:px-4 font-medium text-paper/40"
-          >
-            Drill
-          </span>
-        </li>
       </ul>
     </nav>
   );

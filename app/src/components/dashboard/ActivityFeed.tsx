@@ -5,17 +5,15 @@ import {
   type Address,
   type Hash,
   type PublicClient,
-  createPublicClient,
   erc20Abi,
   formatEther,
   formatUnits,
-  http,
   numberToHex,
   toFunctionSelector,
 } from "viem";
 import { usePublicClient } from "wagmi";
 import { alarmExecutorAbi, alarmReactiveAbi } from "@/config/abis";
-import { BASE_SEPOLIA_LOG_RPC, baseSepolia, chainById, lasna } from "@/config/chains";
+import { baseSepolia, chainById, lasna } from "@/config/chains";
 import {
   ALARM_EXECUTOR_FROM_BLOCK,
   ALARM_REACTIVE_FROM_BLOCK,
@@ -25,6 +23,7 @@ import {
   USDC_DECIMALS,
 } from "@/config/protocol";
 import { addressUrl, shortHex, txUrl, utc } from "@/lib/explorer";
+import { baseLogs } from "@/lib/baseLogs";
 import { getLogsChunked } from "@/lib/logs";
 import { shortDecimal } from "@/lib/price";
 import { SourceLink } from "./SourceLink";
@@ -49,12 +48,6 @@ const STEP: Record<number, string> = { 1: "full amount", 2: "half", 3: "the rest
 
 const REACTIVE_EVENTS = alarmReactiveAbi.filter((item) => item.type === "event");
 const EXECUTOR_EVENTS = alarmExecutorAbi.filter((item) => item.type === "event");
-
-/**
- * Event reads on Base Sepolia go through an RPC that accepts wide `getLogs` windows (`config/chains.ts`). Wallet reads
- * and transactions keep using the app's own transport.
- */
-const baseLogs = createPublicClient({ chain: baseSepolia, transport: http(BASE_SEPOLIA_LOG_RPC) });
 
 type Entry = { kind: "alarm" | "exit" | "info" | "callback"; text: string; origin?: { chainId: number; hash: Hash } };
 type Row = { chainId: number; hash: Hash; block: bigint; timestamp: bigint; entries: Entry[] };

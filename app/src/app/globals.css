@@ -71,13 +71,62 @@ body {
 /* Cursor parallax. HeroScroll sets --mx and --my (-1 to 1) on the stage; each layer moves against the cursor by
    its depth --d, in percent of the stage width. Uses `translate`, so it never fights the GSAP scroll transforms. */
 .hl {
-  translate: calc(var(--mx, 0) * var(--d, 0) * -2cqw) calc(var(--my, 0) * var(--d, 0) * -2cqw);
+  --px: calc(var(--mx, 0) * var(--d, 0) * -4cqw);
+  --py: calc(var(--my, 0) * var(--d, 0) * -4cqw);
+  translate: var(--px) var(--py);
+}
+/* Layers cut at the frame edge never move inwards from it, so their cut edge stays out of sight. */
+.edge-tl {
+  translate: min(0px, var(--px)) min(0px, var(--py));
+}
+.edge-bl {
+  translate: min(0px, var(--px)) max(0px, var(--py));
+}
+.edge-r {
+  translate: max(0px, var(--px)) var(--py);
+}
+
+/* Shine on the aviator lenses, clipped to each lens (HeroArt). A soft sheen slides with the cursor like a
+   reflection, and a bright streak sweeps across the glass every few seconds. */
+.lens {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+.lens-sheen {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    115deg,
+    transparent 40%,
+    rgb(255 255 255 / 0.22) 45%,
+    rgb(255 255 255 / 0.05) 49%,
+    transparent 53%
+  );
+  mix-blend-mode: screen;
+  translate: calc(var(--mx, 0) * 12%) calc(var(--my, 0) * 4%);
+}
+.lens-glint {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    115deg,
+    transparent 46.6%,
+    rgb(255 255 255 / 0.95) 47.6%,
+    transparent 48.8%,
+    transparent 49.3%,
+    rgb(255 255 255 / 0.7) 49.8%,
+    transparent 50.4%
+  );
+  mix-blend-mode: screen;
+  opacity: 0;
 }
 /* The whole scene tilts a few degrees towards the cursor. Scaled up a little so the tilted edges stay off screen;
    only where the parallax runs (a mouse, motion allowed), so phones and still screens keep the exact composition. */
 @media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
   .hero-tilt {
-    transform: perspective(120cqw) rotateY(calc(var(--mx, 0) * 2.5deg)) rotateX(calc(var(--my, 0) * -2deg))
+    transform: perspective(120cqw) rotateY(calc(var(--mx, 0) * 3deg)) rotateX(calc(var(--my, 0) * -2.2deg))
       scale(1.025);
   }
 }
@@ -168,6 +217,24 @@ body {
   }
   .hero-siren-late {
     animation-delay: 2.35s;
+  }
+  .lens-glint {
+    animation: lens-glint 6.5s cubic-bezier(0.45, 0, 0.25, 1) 1.8s infinite;
+  }
+}
+@keyframes lens-glint {
+  0% {
+    opacity: 1;
+    transform: translateX(-60%);
+  }
+  16% {
+    opacity: 1;
+    transform: translateX(60%);
+  }
+  17%,
+  100% {
+    opacity: 0;
+    transform: translateX(60%);
   }
 }
 @keyframes speed-line {

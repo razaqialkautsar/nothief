@@ -8,7 +8,8 @@ export const LINKS = {
   contracts: `${REPO}/tree/main/deployments`,
   launchApp: "/dashboard",
   register: "/dashboard/register",
-  drill: null, // self-serve drill UI is not built yet
+  drill: "/dashboard/drill", // read-only readiness screen; the drill itself is played by the team (docs/drill-guide.md)
+  evidence: `${REPO}/blob/main/docs/gates.md`, // tx hashes of the full-loop runs
   buildathon: null, // add the verified event URL
   doraHacks: null, // add once the BUIDL page exists
 } as const satisfies Record<string, string | null>;

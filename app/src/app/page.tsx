@@ -147,7 +147,7 @@ const FAQ = [
   },
   {
     q: "What if the price is already falling?",
-    a: "The exit tries 100% at 20% slippage, then 50%, then the rest at 50%. You choose at registration whether to stop, follow this ladder, or sell at any price.",
+    a: "The exit tries the full amount at your slippage (default 20%), then half, then the rest at 50%. You choose at registration whether to stop, follow this second cap, or sell at any price.",
   },
   {
     q: "Does the token issuer need to join?",
@@ -375,8 +375,8 @@ export default function Home() {
           <Cta href={LINKS.drill} tone="alarm">
             Run the drill
           </Cta>
-          <Cta href={LINKS.docs} tone="paper">
-            Read the docs
+          <Cta href={LINKS.evidence} tone="paper">
+            See the runs
           </Cta>
         </div>
       </section>

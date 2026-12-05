@@ -30,7 +30,7 @@ export function RegisterForm() {
   const t = useTokenState(token, user);
 
   const [portion, setPortion] = useState("100");
-  const [slippage, setSlippage] = useState("2");
+  const [slippage, setSlippage] = useState("20");
   const [mode, setMode] = useState<number>(1);
   const [floor, setFloor] = useState("");
   const [deposit, setDeposit] = useState("0");
@@ -284,9 +284,14 @@ export function RegisterForm() {
                   />
                 ) : null}
                 <p className="text-paper/60">
-                  The executor can take at most this much, and only to swap it to USDC paid to you. Policy B5 is still a
-                  team decision; the default is your balance.
+                  The executor can take at most this much, and only to swap it to USDC paid to you. It never takes more
+                  than your balance at alarm time.
                 </p>
+                {approval === "balance" ? (
+                  <p className="text-paper/60">
+                    This approves your whole balance now. If you hold more than you want protected, use another amount.
+                  </p>
+                ) : null}
               </div>
               <Button disabled={!canWrite || approveAmount === undefined || approveTx.busy} onClick={approve} tone="paper">
                 {approveTx.busy ? "Approving…" : "Approve"}

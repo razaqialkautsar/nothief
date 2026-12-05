@@ -103,13 +103,6 @@ const CHAINS: Chain[] = [
   },
 ];
 
-const GUARANTEES = [
-  { head: "No bot.", desc: "Nothing off-chain in the protection loop." },
-  { head: "No custody.", desc: "Tokens stay in your wallet until the exit." },
-  { head: "No permission.", desc: "Works without the token issuer's help." },
-  { head: "No mock data.", desc: "Every number links to a real tx or read." },
-];
-
 const REGISTER = [
   { head: "Connect", desc: "Connect your wallet on Base Sepolia.", chips: ["Your own wallet", "Base Sepolia"] },
   {
@@ -314,23 +307,6 @@ export default function Home() {
         <p className="text-justify text-[15px] leading-normal">
           The same watch runs on Base Sepolia too: a peer or delegate change on either chain triggers the exit on Base.
         </p>
-      </section>
-
-      {/* desktop: four columns on a ruled line, numbered, text left-aligned; mobile keeps the boxes for now */}
-      <section
-        aria-label="Guarantees"
-        className="grid sm:grid-cols-2 lg:grid-cols-4 lg:gap-10 lg:bg-paper lg:px-12 lg:py-[120px] lg:text-ink"
-      >
-        {GUARANTEES.map((g, i) => (
-          <div
-            key={g.head}
-            className={`flex h-60 flex-col justify-between border-y border-paper p-7 lg:h-auto lg:gap-6 lg:border-x-0 lg:border-y-0 lg:border-t lg:border-ink lg:bg-paper lg:p-0 lg:pt-6 lg:text-ink ${i % 2 ? "bg-paper text-ink" : "bg-ink text-paper"}`}
-          >
-            <span className="hidden text-[13px] text-ink/60 lg:block">{String(i + 1).padStart(2, "0")}</span>
-            <h3 className="font-display text-[44px] leading-tight lg:text-[2.25rem]">{g.head}</h3>
-            <p className="text-justify text-[15px] font-medium lg:text-left">{g.desc}</p>
-          </div>
-        ))}
       </section>
 
       <section

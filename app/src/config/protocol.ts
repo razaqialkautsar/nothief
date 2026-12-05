@@ -33,8 +33,8 @@ export const FAILURE_MODES = [
   },
   {
     value: 1,
-    label: "Ladder",
-    detail: "Full amount, then half, then the rest at up to 50% slippage. The contract default.",
+    label: "Second cap",
+    detail: "Full amount at your slippage, then half, then the rest at up to 50% slippage.",
   },
   {
     value: 2,

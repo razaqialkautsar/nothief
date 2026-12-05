@@ -85,6 +85,7 @@ function TokenCard({ token, user }: { token: Address; user: Address }) {
   });
 
   const unregisterTx = useTx();
+  const rearmTx = useTx();
   const pairForExpansion = state.data?.[1]?.status === "success" ? (state.data[1].result as readonly [Address, number, number, Address, boolean]) : undefined;
   const expansions = useExpansions(token, pairForExpansion);
 
@@ -113,6 +114,18 @@ function TokenCard({ token, user }: { token: Address; user: Address }) {
   async function unregister() {
     if (!executor) return;
     await unregisterTx.send(baseSepolia.id, { address: executor, abi: alarmExecutorAbi, functionName: "unregister", args: [token] });
+    void state.refetch();
+  }
+
+  /** `updateSettings` with the settings already on chain: it re-arms an exited position and changes nothing else. */
+  async function rearm() {
+    if (!executor || !position) return;
+    await rearmTx.send(baseSepolia.id, {
+      address: executor,
+      abi: alarmExecutorAbi,
+      functionName: "updateSettings",
+      args: [token, position[0], position[1], position[2], position[4]],
+    });
     void state.refetch();
   }
 
@@ -169,6 +182,27 @@ function TokenCard({ token, user }: { token: Address; user: Address }) {
                 : []),
             ]}
           />
+          {executor && status >= 2 && position ? (
+            <div className="flex flex-col gap-2">
+              <Notice>
+                The exit has run, so this position is no longer armed. Re-arming keeps your settings above.
+                {t.allowance === BigInt(0) ? (
+                  <>
+                    {" "}
+                    Your allowance is 0, so approve the executor again first, on{" "}
+                    <Link href="/dashboard/register" className="underline underline-offset-4">
+                      Register
+                    </Link>
+                    .
+                  </>
+                ) : null}
+              </Notice>
+              <Button size="sm" className="self-start" disabled={rearmTx.busy} onClick={rearm}>
+                {rearmTx.busy ? "Re-arming…" : "Re-arm protection"}
+              </Button>
+              <TxStatus state={rearmTx.state} chainId={baseSepolia.id} done="Re-armed." />
+            </div>
+          ) : null}
           {executor && status !== 0 ? (
             <div className="flex flex-col gap-2">
               <Button tone="quiet" size="sm" className="self-start" disabled={unregisterTx.busy} onClick={unregister}>

@@ -1,7 +1,7 @@
 # CONTEXT.md: Current status and next steps
 
-Last updated: 27 Nov 2026. Update this file whenever the status changes (gates passed, contracts deployed, decisions
-changed).
+Last updated: 5 Dec 2026 (Razaqi). Update this file whenever the status changes (gates passed, contracts deployed,
+decisions changed).
 
 Read `PRD.md` and `CLAUDE.md` before this file.
 
@@ -9,37 +9,43 @@ Read `PRD.md` and `CLAUDE.md` before this file.
 
 ## 1. Where the project stands
 
-- **Deadline:** submit on **4 Dec 2026** (event ends 5 Dec, time zone not published). 7 days left (27 Nov).
-- **Schedule: behind.** `PRD.md` §16 planned G1, G2, and G6 for 23–24 Nov and the core loop for 25–28 Nov. G1 passed
-  in full on 2 Dec. G2 (both ways) and G6 (Uniswap v3 pool) passed on 2 Dec. `AlarmReactive` runs on Lasna with a stand-in
-  executor: S1 and S2 proven end to end on 2 Dec (`docs/gates.md`). `AlarmExecutor` does not exist yet.
-- **Track: SIFI (Set It and Forget It)**, decided by Razaqi on 25 Nov. Chain X is Ethereum Sepolia; G2 goes straight
-  there. ESC is a later, config-only option, only if G5 latency supports "why Omni" and DevRel answers the follow-up
-  questions (`PRD.md` §4.4). Organizers confirmed that ESC covers only Unichain Sepolia + Base Sepolia, that testing on
-  Lasna is enough (no mainnet), and that prizes are paid on Reactive mainnet with minimal KYC.
-  [Fact: Reactive DevRel, Telegram, 23 Nov]
+- **Deadline:** the event ends **5 Dec 2026** (time zone not published). The plan was to submit on 4 Dec. Whether the
+  DoraHacks submission has been sent is not recorded here: confirm with the team.
+- **Track: SIFI (Set It and Forget It)**, decided by Razaqi on 25 Nov. Chain X is Ethereum Sepolia. Organizers
+  confirmed that testing on Lasna is enough (no mainnet). [Fact: Reactive DevRel, Telegram, 23 Nov]
+- **Smart contracts are complete for the MVP and frozen.** `AlarmReactive` (#27), `AlarmExecutor` (#32, #33 fix for
+  half-sold SecondCap holders), `BaselineReporter`, `DemoOFT`, `AttackerPeer`, `ExitMath`. Unit, fuzz, invariant,
+  integration (both contracts as one loop) and fork tests pass in CI. Do not change contract code before the deadline:
+  any change means a redeploy of both contracts and new evidence.
+- **Deployed for the end-to-end drill (by Aga, 3 Dec):** `AlarmReactive` on Lasna
+  `0xd38884EE5a46E17Ec5861CE1fE9923d0398c98c9` and `AlarmExecutor` on Base Sepolia
+  `0xb8D1086b581d118981e25A6AeA2d98542f3B23fE`, both a Sourcify exact match. The Lasna address equals `AttackerPeer` on
+  Ethereum Sepolia (same deployer and nonce); always name the chain. All addresses in `deployments/`.
+- **Evidence on-chain:** scenario (b) with S2, full loop with real swaps to USDC (Run 3, 5 Dec, PR #45). Not yet run
+  with the real executor: the delegate drill, scenario (a), price protection (Run 3 used `AnyPrice`), a comparison
+  wallet, false alarm, ordering B.
+- **M13 (self-serve judge drill, `DrillFactory`) is cut** (Razaqi, 5 Dec; first item of the `PRD.md` §16 cut order).
+  `docs/drill-guide.md` §2 has the manual path with the existing scripts.
+- **App:** landing page (#44), dashboard screens (#40), Drill screen readiness checks (#41, #43), mobile nav (#42).
+  The dashboard's fund-moving flows (approve, register, report, re-enter) are not yet reviewed by Razaqi and not yet
+  tested on testnet.
 - **Design:** final in `PRD.md`. Reasoning (Indonesian) in `D:\Project\HACKATHON LAGI\alarm-token-final.md`.
-- **Deployed (gate and tooling contracts only, by Aga):** `G1Reactive` on Lasna, `G1Receiver` on Base Sepolia,
-  `BaselineReporter` on Ethereum Sepolia, and `DemoOFT` on Base Sepolia and Ethereum Sepolia (2 Dec, wired both ways).
-  Addresses in `deployments/`, tx hashes in `docs/gates.md`.
 
 ### Code in `main`
 
 | Area | What exists | PR |
 |---|---|---|
-| Setup | Foundry project, pinned dependencies, solc 0.8.30 / `prague`, CI (`forge build` + `forge test`) | #2 |
-| `DemoOFT` | Standard LayerZero V2 OFT for drills | #2 |
-| `AttackerPeer` | Drill-only OApp that sends a fake OFT mint, scenarios (a) and (b) | #17 |
-| `BaselineReporter` | Chain-X baseline event, endpoint fixed at deploy, rejects tokens on another endpoint | #12, #16 |
-| `ExitMath` | `exitAmount`, `minOut`, `effectivePrice` (pure library, fuzzed). Not the ladder | #15 |
-| G1 gate | `G1Reactive` (Lasna), `G1Receiver` (Base Sepolia), deploy scripts, unit tests, results in `docs/gates.md` | #19 |
-| G2 scripts | `DeployDemoOFT`, `WireDemoOFT`, `SendDemoOFT` | #7, #11 |
-| G6 scripts | `CreateDemoPool`, `SwapDemoPool` (Uniswap v3), Base Sepolia fork rehearsal | #10 |
-| Deploy tooling | `TestnetGuard` (testnet chains, per-chain LayerZero endpoint), `DeploymentRecorder` (`deployments/<chain>.json` on `--broadcast`), `scripts/wallet.sh` (testnet wallet setup, balances, lREACT faucet) | #7, #14, #21 |
-| App | Landing page, `/dashboard` skeleton (wallet connect, testnet guard, Health panel, G1 loop panel) | #20, #22 |
-
-Not started: `AlarmReactive` (Aga, `G1Reactive` is the starting point), `AlarmExecutor` (Razaqi), `DrillFactory`
-(Razaqi), executor invariant tests.
+| Setup | Foundry project, pinned dependencies, solc 0.8.30 / `prague`, CI (`forge fmt --check`, `forge build`, `forge test`) | #2 |
+| Drill contracts | `DemoOFT` (standard LayerZero V2 OFT), `AttackerPeer` (drill only) | #2, #17 |
+| `BaselineReporter` | Chain-X baseline event, endpoint fixed at deploy | #12, #16 |
+| `ExitMath` | `exitAmount`, `minOut`, `effectivePrice`, `priceFromSqrtPriceX96` | #15, #24 |
+| `AlarmReactive` | S1 (peer), delegate, S2, baselines, reference price, keeperless `Progress` loop, `resetRun` | #27, #31 |
+| `AlarmExecutor` | Registration, batched exit ladder, five invariants, deferral of SecondCap holders, `coverDebt` | #32, #33 |
+| Loop test | Both contracts in one EVM with a relay that plays Reactive Network (7 scenarios) | #33 |
+| Gate contracts | `G1Reactive`, `G1Receiver`, `AlarmProbe` (gate only, not part of the drill) | #19, #31 |
+| Scripts | Deploy, wire, send, pool, swap, attacker, fake mint (forge); `wallet.sh`, `latency.sh`, `count-delegateset.sh`, `check-tx.sh` | #7, #10, #11, #14, #21, #29, #30, #37 |
+| App | Landing page, dashboard screens, Drill screen | #20, #22, #40–#44 |
+| Docs | `docs/gates.md`, `docs/tx-hashes.md`, `docs/drill-guide.md`, judge-facing drafts and claim ledger | #38, #39 |
 
 ## 2. Already verified (do not redo, but re-check on our own deployments)
 
@@ -62,6 +68,11 @@ Not started: `AlarmReactive` (Aga, `G1Reactive` is the starting point), `AlarmEx
 | Failed callbacks | Still charged: the proxy emits `CallbackFailure` and calls `pay()`. About 0.0000007 ETH per small callback on Base Sepolia | G1 run 1 and 2, 26 Nov |
 | `getCallbacks(txHash)` | Returned `[]` even after the callback was delivered. Use the receiver's events and `CallbackRequested` (origin tx hash) instead | G1 run 1, 26 Nov |
 | Ethereum Sepolia gas | New state costs much more than forge's `prague` simulation: `DemoOFT` creation ~19.9M gas (Base Sepolia ~2.9M), one new storage slot ~140k (Base ~56k). Broadcast with `--skip-simulation` | Failed and successful `BaselineReporter` deploys (`docs/gates.md` G1 finding 5); `cast estimate`, 27 Nov (README "Ethereum Sepolia gas") |
+| Full loop with the real executor | Hijack on Base → `onAlarm` swaps to USDC into the holder's wallet in **2 s**; fake mint lands → `onConfirm` sells the rest in **1 s** (Base block timestamps, n = 1 each). Executor keeps 0 DEMO and 0 USDC | Run 3, 5 Dec (`docs/gates.md`, PR #45) |
+| Deployed bytecode = `main` | `AlarmReactive` (Lasna) and `AlarmExecutor` (Base Sepolia) are a Sourcify exact match for `e25abd4`. No contract source changed on `main` since | Sourcify, 4 Dec; `git diff e25abd4 main -- contracts`, 5 Dec |
+| Restore is an alarm | Setting the old peer back raised `Alarm` and re-armed S2 | Run 3, 5 Dec |
+| S2 is one-shot | The next `OFTReceived` from the watched EID disarms S2 and starts one confirm phase; `resetRun` does not disarm it | `AlarmReactive._onOftReceived`; `s2Watch` read on Lasna, 5 Dec |
+| Chain clocks | A Lasna reactive tx can carry a block timestamp ~1 s before its origin tx on Base or Ethereum Sepolia. Measure latency between Base timestamps only | Run 3, 5 Dec |
 
 Ethereum Sepolia's current fork activated on 6 Oct 2026 (`eth_config`), and its system contracts include builder
 deposit and exit contracts. This suggests Glamsterdam with repriced state creation [Inference, not verified].
@@ -71,97 +82,54 @@ params (sender, recipient).
 
 ## 3. Not known yet (must be resolved by doing, not guessing)
 
-- Whether the default `lzReceive` gas (200,000) is enough toward Ethereum Sepolia. G2 used 400,000 in that direction.
-- Gas: callback batch size, proxy `_extraGas` / `_maxChargeGas`, ladder cost (G3, G4). The callback limit for
-  `AlarmExecutor` is the swap cost plus the proxy overhead above.
+- Price protection on-chain: the ladder, floor and slippage ran only in unit, fork and integration tests.
+- Batch size on-chain: Run 3 had one holder. Fork estimate: about 4 holders per callback at the 1,000,000 limit.
+- Scenario (a) and the delegate drill with the real executor.
+- Latency with p50 and p95: only n = 1 per step so far.
+- Whether the default `lzReceive` gas (200,000) is enough toward Ethereum Sepolia (G2 used 400,000 there).
 
 ## 4. Next steps
 
 | # | Task | Owner | Status | Done when |
 |---|---|---|---|---|
-| 3 | Fund testnet wallets: Base Sepolia and Ethereum Sepolia ETH, USDC (Circle faucet), lREACT | Aga done; Razaqi for his own deployer (`scripts/wallet.sh`) | Razaqi not done | Balances confirmed with `bash scripts/wallet.sh balance` |
-| 4 | **G1:** event → `react()` on Lasna → callback to a dummy on Base Sepolia, plus dynamic subscribe and `Progress` loop | Aga (Razaqi reviews) | Passed: loop 26 Nov, (iv) 1 Dec, (i) and (iii) 2 Dec | Receiver's callback event plus origin → reactive → callback tx hashes in `docs/gates.md` (`PRD.md` §14, changed 27 Nov) |
-| 5 | **G2:** deploy and wire `DemoOFT` on Base Sepolia and Ethereum Sepolia, send in both directions | Razaqi deploys and wires, Aga sends | Passed 2 Dec. Aga deployed and wired from the Aga deployer to unblock G1 and G6 | Both directions executed; tx hashes in `docs/gates.md` |
-| 6 | **G6:** create and seed the DemoOFT/USDC pool on Base Sepolia, swap | Razaqi | Passed 2 Dec (run by Aga). Pool `0x467F…b59B` | Swap works; `Swap` event format noted |
-| 7 | Dashboard skeleton with wallet connect and network guard | Bayu | Merged (#22). Open: meaning of `reserves()`, 1-of-N DVN rule | Runs locally, testnet only |
-| 8 | Branding draft, video outline, judge guide outline | Raka | Landing page merged (#20); drafts not in repo yet | Drafts in `docs/` |
-| 9 | `AlarmReactive` | Aga | Written 1 Dec with unit tests (`feat/alarm-reactive`); choices to review in §5. Not deployed | Compiles, tested, reviewed by Razaqi |
-| 10 | `AlarmExecutor` (ladder, registration, callbacks, invariant tests) | Razaqi | Not started; needs the ladder and B5 decisions (§5) | All five invariants in `PRD.md` §8.2 tested |
+| 1 | Merge Run 3 evidence | Aga reviews #45 (cross-check with his 17-tx table) | Open | #45 merged |
+| 2 | **Delegate drill** with two holders (one `AnyPrice`, one `SecondCap` with a floor, allowance capped at 100 DEMO) and an unregistered comparison wallet. Refresh the price within 1 hour first; restore the delegate before re-arming | Aga runs, Razaqi records | Steps sent 5 Dec | Hashes checked with `check-tx.sh`, in `docs/gates.md` and `docs/tx-hashes.md` |
+| 3 | Top up for the judging window: `AlarmReactive` to about 5 lREACT (`depositTo`, never a plain transfer), `AlarmExecutor` +0.005 ETH | Aga or Razaqi | Now 1.79 lREACT, 0.000995 ETH | Balances read on-chain |
+| 4 | Scenario (a): needs an `AttackerPeer` on **Base** | Aga | Not started | Full loop hashes recorded |
+| 5 | False alarm (same peer again) and ordering B | Aga | Not started | Hashes recorded |
+| 6 | Latency rows for Run 3 (S1 2 s, S2 1 s) | Bayu | Waits for #45 | In the latency doc and dashboard |
+| 7 | Review the dashboard's fund-moving code (approve, register, report, re-enter) | Razaqi | Not started | Review comments on the PR or a fix |
+| 8 | Test the dashboard write flows on testnet | Bayu with the team | Not started | Tx hashes from the dashboard |
+| 9 | Write Aga's `AlarmReactive` choices (§5) into `PRD.md` §7.4, §8 and §18 | Aga, Razaqi agrees | Open | `PRD.md` matches the code |
 
-**Stop rule:** if G2 fails in both directions, stop and tell the team. The fallback is the Backstop idea
-(`PRD.md` §16). If it works in only one direction, re-evaluate the same day.
+## 5. Open decisions and notes
 
-## 5. Open decisions
+Decided since the last update:
+- Exit ladder and zero floor (Razaqi, 3 Dec): written in `PRD.md` §7.5 F3 step 4 and implemented.
+- M13 cut (Razaqi, 5 Dec): `PRD.md` §6.1, §19.
+- Approval policy (B5) in practice: the allowance is the user's choice and caps what can be sold (README, "Known
+  limitations"). `PRD.md` §18 item 2 still lists the old default.
 
-Team decisions (`PRD.md` §18). Item 1 is partly answered (ESC with Ethereum Sepolia: no); item 10 is closed (mainnet
-not required).
-- Approval policy at registration (B5). Default: user choice, preset to "balance at registration". Blocks `register`.
-- S2 subscription expiry. Default: unsubscribe on `ExitCompleted`.
-- Which file is the single living doc (`PRD.md` or the research log). Until decided, update `PRD.md` and this file.
-- Questions to organizers still open: self-seeded pool, team size, judging window, deadline time zone, and the
-  license of `reactive-lib-omni` (its files are `UNLICENSED`).
+`AlarmReactive` choices by Aga, merged in #27 and running on testnet, **not yet written into `PRD.md`**:
+- **S2 is one-shot:** it unsubscribes after the first matching `OFTReceived`, not on `ExitCompleted` (`PRD.md` §18
+  item 6 still says `ExitCompleted`). Consequence seen in Run 3: a restore re-arms S2, and the next inbound transfer
+  starts a confirm phase.
+- **`Swap` subscription** per token at its first `Registered`, pool taken from that event.
+- **Chain-X token** derived from `peerBase` read on-chain, not from user input.
+- **`Progress` and `ExitCompleted` carry a phase** (1 = alarm, 2 = confirm).
+- **`Registered` layout** `(user, baseToken, eidBase, eidX, pool, peerBase, delegateBase)`; the first registration of
+  a token fixes its pair.
+- **One exit run per token**; a confirmation during the alarm phase waits.
+- **`reason`** encodes the origin chain: 1 peer on Base, 2 peer on X, 3 delegate on Base, 4 delegate on X. Only peer
+  alarms arm S2.
+- **Callback gas limit** 1,000,000, owner-settable. **`resetRun`**, owner only, clears a stuck run (it keeps baselines
+  and the S2 watch).
 
-Interface between `AlarmReactive` and `AlarmExecutor`, agreed by Aga on 26 Nov (still to be written into `PRD.md`):
-- `Baseline` subscription: dynamic per registered chain-X token (topic1), unsubscribed after the first baseline, so
-  spam `report()` calls cannot drain lREACT. `G1Reactive` already implements this pattern.
-- Baseline rule: accept `Baseline` only when no baseline exists; a different value for an existing baseline is an
-  alarm, never an overwrite. Limitation: the first baseline is trusted as is, so a token hijacked before the user
-  registers records the attacker's values.
-- `refPrice` unit: stablecoin units per token unit, scaled by 1e36 (`ExitMath`).
-- Callback shape: as in `PRD.md` §8.2 (`onAlarm`, `onConfirm`, first argument `address(0)`). The callback gas limit
-  must include the proxy overhead (§2).
-- `Baseline` decoding in `react()`: the delegate is decoded as a `uint256` word, then truncated, so dirty upper bits
-  cannot make `react()` revert.
-
-`AlarmReactive` choices made by Aga on 1 Dec while writing it (branch `feat/alarm-reactive`). The full event and
-callback layout is in `contracts/src/interfaces/IAlarmExecutor.sol`. Razaqi to review; `PRD.md` is updated once the team
-agrees.
-
-Different from what `PRD.md` says (made without asking first; kept, open for the team to reverse):
-- **S2 unsubscribe:** after the first matching `OFTReceived`, not on `ExitCompleted` (`PRD.md` §18 item 6). Reason: in
-  ordering A the alarm exit can finish before the fake message arrives; unsubscribing on `ExitCompleted` would drop S2
-  before it can fire. One confirmation per alarm is all F4 needs, and it caps lREACT spent on attacker-sent messages.
-- **`Swap` subscription:** added per token when its first `Registered` arrives, with the pool address taken from that
-  event, not static at deploy (`PRD.md` §7.4). Reason: each registered token has its own pool, so a static subscription
-  would need a redeploy per token.
-- **Chain-X token:** derived from `peerBase` (the Base token's peer for `eidX`, read on-chain by the executor) instead
-  of the `tokenX` the user passes to `register` (F1 step 3). Reason: `CLAUDE.md` §5 says baselines are read on-chain,
-  never taken from user input; a user-supplied `tokenX` would let anyone point monitoring at the wrong contract.
-  `register` can keep the argument; `AlarmReactive` does not use it.
-- **`Progress` and `ExitCompleted` carry a `phase`** (1 = alarm, 2 = confirm) beyond `Progress(token, cursor)`
-  (`PRD.md` §7.4). Reason: `AlarmReactive` must know whether the next batch is `onAlarm` or `onConfirm`.
-
-Not covered by `PRD.md` (decided to keep moving):
-- **`Registered` layout:** `(user indexed, baseToken indexed, eidBase, eidX, pool, peerBase, delegateBase)`. Only the
-  first registration of a token sets its pair; later ones with other EIDs are ignored (first wins). Limitation: someone
-  registering a real token first with another wired EID would pick the pair. Harmless for our own `DemoOFT`.
-- **One exit run per token:** an alarm during an active run only updates the baseline. Reason: a parallel run from
-  cursor 0 would sell a partial-portion user twice. A confirmation during the alarm phase waits and starts after it.
-- **Origin chain in `reason`:** F2 says to send the origin chain, the `onAlarm` signature (§8.2) has no field for it, so
-  `reason` encodes both: 1 peer on Base, 2 peer on X, 3 delegate on Base, 4 delegate on X.
-- **Callback gas limit:** 1,000,000 default, owner-settable. Placeholder until G4 measures an executor batch.
-- **`resetRun(baseToken)`, owner only (approved by Aga, 2 Dec):** clears a stuck exit run. Reason: on Lasna, events
-  that arrive while the contract is in debt are dropped and not replayed (`docs/gates.md`, "AlarmReactive on testnet",
-  finding 2), so a lost `ExitCompleted` left the run in the alarm phase and blocked every later exit for that token. The
-  function moves no funds and keeps baselines and the S2 watch. Fund the contract generously so it is rarely needed.
-- `react()` gas on Lasna, measured 2 Dec: 322,762 (`Registered`, 4 `subscribe` calls), 201,674 (alarm), 157,874
-  (baseline), 126,214 (`Swap`), all under the 900,000 cap (`docs/gates.md`).
-
-- G1 proof and the M14 latency tool no longer rely on `getCallbacks(txHash)` (proposed by Aga, approved by Razaqi,
-  27 Nov; `PRD.md` §10 and §14).
-- Converting the Uniswap v3 `Swap` event's `sqrtPriceX96` to `refPrice`: one pure function in `ExitMath` (Razaqi
-  writes it), used by `AlarmReactive`, fuzz-tested against both token orders.
-
-`AlarmExecutor` behavior, Razaqi to decide and then write into `PRD.md` §8.2:
-- Exit ladder: is step 2 "50%" of the original amount or of what remains; is "the rest at 50%" a third step after a
-  successful step 2 or a retry after a failure; is the first 20% the user's `slippageBps` or fixed; in "Any price"
-  mode, is `minOut` 0 or still bounded by the floor price.
-- Floor price of zero: with a stale or zero reference price and `floorPrice = 0`, `ExitMath` gives `minOut = 0`
-  (sell at any price). Proposed: `register` rejects `floorPrice = 0` unless the failure mode is "Any price", and the
-  executor does not sell when the chosen price is zero outside that mode.
+Known limitations (README, "Known limitations"): first registration fixes the pool, first baseline trusted, 1-wei
+registrations, non-refundable deposit, swaps cost lREACT, restore is an alarm, S2 stays armed after a peer alarm.
 
 Repo hygiene:
-- Branch protection on `main` (require one review): not enabled. PRs #19, #20, #21 and #22 were merged with no
-  recorded review. Razaqi.
-- Repo description and topics on GitHub are empty. Raka (pitch wording), Razaqi applies.
-- CI does not run `forge fmt --check`, and the fork test is always skipped in CI (no RPC URL). Aga (CI owner).
+- Branch protection on `main` is **not enabled** (GitHub API, 5 Dec). Most PRs since #23 were merged without a
+  recorded GitHub review; #32 and #33 were reviewed. Razaqi.
+- Repo description and topics on GitHub are empty. Raka (wording), Razaqi applies.
+- The fork tests are skipped in CI (no RPC URL); run them locally with `BASE_SEPOLIA_RPC_URL`.

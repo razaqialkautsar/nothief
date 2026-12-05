@@ -68,6 +68,248 @@ body {
   }
 }
 
+/* Cursor parallax. HeroScroll sets --mx and --my (-1 to 1) on the stage; each layer moves against the cursor by
+   its depth --d, in percent of the stage width. Uses `translate`, so it never fights the GSAP scroll transforms. */
+.hl {
+  --px: calc(var(--mx, 0) * var(--d, 0) * -4cqw);
+  --py: calc(var(--my, 0) * var(--d, 0) * -4cqw);
+  translate: var(--px) var(--py);
+}
+/* Layers cut at the frame edge never move inwards from it, so their cut edge stays out of sight. */
+.edge-tl {
+  translate: min(0px, var(--px)) min(0px, var(--py));
+}
+.edge-bl {
+  translate: min(0px, var(--px)) max(0px, var(--py));
+}
+.edge-r {
+  translate: max(0px, var(--px)) var(--py);
+}
+
+/* Shine on the aviator lenses, clipped to each lens (HeroArt). A soft sheen slides with the cursor like a
+   reflection, and a bright streak sweeps across the glass every few seconds. */
+.lens {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+.lens-sheen {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    115deg,
+    transparent 40%,
+    rgb(255 255 255 / 0.22) 45%,
+    rgb(255 255 255 / 0.05) 49%,
+    transparent 53%
+  );
+  mix-blend-mode: screen;
+  translate: calc(var(--mx, 0) * 12%) calc(var(--my, 0) * 4%);
+}
+.lens-glint {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    115deg,
+    transparent 46.6%,
+    rgb(255 255 255 / 0.95) 47.6%,
+    transparent 48.8%,
+    transparent 49.3%,
+    rgb(255 255 255 / 0.7) 49.8%,
+    transparent 50.4%
+  );
+  mix-blend-mode: screen;
+  opacity: 0;
+}
+/* The whole scene tilts a few degrees towards the cursor. Scaled up a little so the tilted edges stay off screen;
+   only where the parallax runs (a mouse, motion allowed), so phones and still screens keep the exact composition. */
+@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+  .hero-tilt {
+    transform: perspective(120cqw) rotateY(calc(var(--mx, 0) * 3deg)) rotateX(calc(var(--my, 0) * -2.2deg))
+      scale(1.025);
+  }
+}
+
+/* Speed lines: each runs from beyond the right edge of the card to beyond the left, its tail fading out behind. */
+.speed-line {
+  position: absolute;
+  left: 0;
+  width: 100%;
+  height: var(--thick);
+  transform: translateX(100%);
+}
+.speed-line::before {
+  content: "";
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: var(--len);
+  border-radius: 999px;
+  background: linear-gradient(to right, var(--tone), transparent);
+}
+.speed-line-paper {
+  --tone: rgb(255 255 255 / 0.95);
+}
+.speed-line-ink {
+  --tone: rgb(0 0 0 / 0.5);
+}
+.speed-line-alarm {
+  --tone: color-mix(in srgb, var(--color-alarm) 90%, transparent);
+}
+
+/* The no-entry sign as a siren: a red ring spreads from it and fades, twice, then rests. */
+.hero-siren {
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  border: calc(6 / 19.2 * 1cqw) solid red;
+  opacity: 0;
+}
+/* A soft light over the sky that follows the cursor a little. */
+.hero-light {
+  position: absolute;
+  left: 50%;
+  top: 40%;
+  width: 70cqw;
+  aspect-ratio: 1;
+  margin: -35cqw 0 0 -35cqw;
+  border-radius: 50%;
+  background: radial-gradient(closest-side, rgb(255 255 255 / 0.28), transparent);
+  translate: calc(var(--mx, 0) * 18cqw) calc(var(--my, 0) * 10cqw);
+  pointer-events: none;
+}
+
+/* Hero entrance and idle motion. Pure CSS, so it runs from the first paint with no flash and no JS. None of it
+   runs with reduced motion: the hero then shows still, as designed. */
+@media (prefers-reduced-motion: no-preference) {
+  .intro-dog {
+    animation: intro-dog 1.3s cubic-bezier(0.22, 1, 0.36, 1) 0.1s both;
+  }
+  .intro-mark {
+    animation: intro-mark 0.9s cubic-bezier(0.65, 0, 0.35, 1) 0.35s both;
+  }
+  .intro-ring {
+    animation: intro-ring 0.9s cubic-bezier(0.34, 1.56, 0.64, 1) 0.85s both;
+  }
+  .intro-tag {
+    animation: intro-tag 0.7s cubic-bezier(0.22, 1, 0.36, 1) 1.1s both;
+  }
+  .intro-fade {
+    animation: intro-fade 1.6s ease-out both;
+  }
+  /* The Doberman breathes (a slow rise of the chest) and its head sways a little, on two periods so they never
+     line up into a loop the eye can see. */
+  .dog-breathe {
+    transform-origin: 50% 100%;
+    animation: dog-breathe 4.6s ease-in-out 1.4s infinite;
+  }
+  .dog-sway {
+    transform-origin: 45% 85%;
+    animation: dog-sway 7.3s ease-in-out 1.4s infinite;
+  }
+  .speed-line {
+    animation-name: speed-line;
+    animation-timing-function: cubic-bezier(0.5, 0, 0.75, 0.6);
+    animation-iteration-count: infinite;
+  }
+  .hero-siren {
+    animation: hero-siren 5.5s cubic-bezier(0.22, 1, 0.36, 1) 2s infinite;
+  }
+  .hero-siren-late {
+    animation-delay: 2.35s;
+  }
+  .lens-glint {
+    animation: lens-glint 6.5s cubic-bezier(0.45, 0, 0.25, 1) 1.8s infinite;
+  }
+}
+@keyframes lens-glint {
+  0% {
+    opacity: 1;
+    transform: translateX(-60%);
+  }
+  16% {
+    opacity: 1;
+    transform: translateX(60%);
+  }
+  17%,
+  100% {
+    opacity: 0;
+    transform: translateX(60%);
+  }
+}
+@keyframes speed-line {
+  from {
+    transform: translateX(100%);
+  }
+  to {
+    transform: translateX(-60%);
+  }
+}
+@keyframes hero-siren {
+  0% {
+    opacity: 0.7;
+    transform: scale(1);
+  }
+  22% {
+    opacity: 0;
+    transform: scale(2.1);
+  }
+  100% {
+    opacity: 0;
+    transform: scale(2.1);
+  }
+}
+@keyframes intro-dog {
+  from {
+    opacity: 0;
+    transform: scale(1.06) translateY(2%);
+    filter: blur(14px);
+  }
+}
+@keyframes intro-mark {
+  from {
+    clip-path: inset(0 100% 0 0);
+    transform: translateX(-3%);
+  }
+  to {
+    clip-path: inset(0 0 0 0);
+  }
+}
+@keyframes intro-ring {
+  from {
+    opacity: 0;
+    transform: rotate(-140deg) scale(0.6);
+  }
+}
+@keyframes intro-tag {
+  from {
+    opacity: 0;
+    transform: translateY(24px);
+  }
+}
+@keyframes intro-fade {
+  from {
+    opacity: 0;
+  }
+}
+@keyframes dog-breathe {
+  50% {
+    transform: scale(1.008, 1.014);
+  }
+}
+@keyframes dog-sway {
+  0%,
+  100% {
+    transform: rotate(0deg);
+  }
+  30% {
+    transform: rotate(0.7deg) translateY(-0.3%);
+  }
+  65% {
+    transform: rotate(-0.5deg);
+  }
+}
+
 /* The tagline under the wordmark: centred on phones, right-aligned to x 1100 of the Figma frame from md. */
 .hero-type {
   font-size: calc(52 / 10.8 * 1cqw);
@@ -314,5 +556,53 @@ body {
 @media (prefers-reduced-motion: reduce) {
   .page-fade {
     animation: none;
+  }
+}
+
+/* Registration deck (RegisterSteps): the timer bar fills over the step's time, then the deck moves on. It pauses
+   off screen, on hover and on focus. The card's icon and text swap in on every change. With reduced motion the
+   bar shows full, nothing moves on by itself, and the swap is instant. */
+.step-timer {
+  transform: scaleX(0);
+  animation-name: step-timer;
+  animation-timing-function: linear;
+  animation-fill-mode: forwards;
+}
+.step-deck[data-paused] .step-timer,
+.step-deck:hover .step-timer,
+.step-deck:focus-within .step-timer {
+  animation-play-state: paused;
+}
+@keyframes step-timer {
+  to {
+    transform: scaleX(1);
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .step-in {
+    animation: step-in 0.5s cubic-bezier(0.16, 1, 0.3, 1) both;
+  }
+  .step-icon-in {
+    animation: step-icon-in 0.55s cubic-bezier(0.34, 1.56, 0.64, 1) both;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .step-timer {
+    animation: none;
+    transform: scaleX(1);
+  }
+}
+@keyframes step-in {
+  from {
+    opacity: 0;
+    transform: translateY(18px);
+    filter: blur(4px);
+  }
+}
+@keyframes step-icon-in {
+  from {
+    opacity: 0;
+    transform: scale(0.7) rotate(-12deg);
+    filter: blur(3px);
   }
 }

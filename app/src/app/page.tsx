@@ -1,4 +1,5 @@
-import { ArrowRightLeft, Eye, Minus, Plus, Siren } from "lucide-react";
+import Image from "next/image";
+import { ArrowRightLeft, Eye, Siren } from "lucide-react";
 import type { ReactNode } from "react";
 import { ChainRail, type Chain } from "@/components/ChainRail";
 import { CHAIN_LOOK } from "@/config/chainLook";
@@ -7,6 +8,8 @@ import { HeroScroll } from "@/components/HeroScroll";
 import { LiveFigure as Figure } from "@/components/LiveFigure";
 import { PinnedStage } from "@/components/PinnedStage";
 import { RevealInStage } from "@/components/RevealInStage";
+import { FaqList } from "@/components/FaqList";
+import { RegisterSteps } from "@/components/RegisterSteps";
 import { SiteNav } from "@/components/SiteNav";
 import { LINKS } from "@/lib/links";
 
@@ -102,37 +105,35 @@ const CHAINS: Chain[] = [
   },
 ];
 
-const GUARANTEES = [
-  { head: "No bot.", desc: "Nothing off-chain in the protection loop." },
-  { head: "No custody.", desc: "Tokens stay in your wallet until the exit." },
-  { head: "No permission.", desc: "Works without the token issuer's help." },
-  { head: "No mock data.", desc: "Every number links to a real tx or read." },
-];
-
 const REGISTER = [
-  { head: "Connect", desc: "Connect your wallet on Base Sepolia." },
+  { head: "Connect", desc: "Connect your wallet on Base Sepolia.", chips: ["Your own wallet", "Base Sepolia"] },
   {
     head: "Pick your token",
     desc: "Choose the OFT you hold. The dashboard reads its bridge config and warns you if a single verifier (DVN 1-of-1) secures it.",
+    chips: ["LayerZero V2 OFT", "Bridge config read on-chain", "DVN 1-of-1 warning"],
   },
   {
     head: "Set your rules",
     desc: "Sell portion (default 100%), slippage (default 20%), what to do if the price is too low, a floor price, and a small ETH deposit that pays for the callback.",
+    chips: ["Sell portion · default 100%", "Slippage · default 20%", "Floor price", "ETH for the callback"],
   },
   {
     head: "Approve and register",
     desc: "Approve the executor for the token and register. Baselines are read on-chain, never typed in by you.",
+    chips: ["Approve the executor", "Register", "Baselines read on-chain"],
   },
 ];
 
+/**
+ * Official marks in their own colours, from each project's own source: Reactive (Reactive-Network/documentation,
+ * rn-docs-logo-black.svg, icon only), LayerZero (LayerZero-Labs/devtools, logo-light.svg) and Base
+ * (base/brand-kit, Base_lockup_2color.svg) as their full wordmark logos, with no name beside them, and Ethereum (the ethereum.org glyph in app/asset/ethereum.png).
+ */
 const BUILT_WITH = [
-  {
-    head: "Reactive Network",
-    desc: "Watches events and fires callbacks. Lasna testnet.",
-  },
-  { head: "LayerZero V2", desc: "The OFT bridge standard we watch." },
-  { head: "Base Sepolia", desc: "Where the exit swap to USDC runs." },
-  { head: "Ethereum Sepolia", desc: "The second chain of the drill token." },
+  { name: "Reactive Network", logo: "/img/brands/reactive.svg", w: 32, h: 32, wordmark: false, size: "h-9" },
+  { name: "LayerZero", logo: "/img/brands/layerzero.svg", w: 912, h: 241, wordmark: true, size: "h-10" },
+  { name: "Base", logo: "/img/brands/base.svg", w: 1280, h: 324, wordmark: true, size: "h-7" },
+  { name: "Ethereum", logo: "/img/brands/ethereum.png", w: 158, h: 256, wordmark: false, size: "h-9" },
 ];
 
 const FAQ = [
@@ -312,23 +313,6 @@ export default function Home() {
         </p>
       </section>
 
-      {/* desktop: four columns on a ruled line, numbered, text left-aligned; mobile keeps the boxes for now */}
-      <section
-        aria-label="Guarantees"
-        className="grid sm:grid-cols-2 lg:grid-cols-4 lg:gap-10 lg:bg-paper lg:px-12 lg:py-[120px] lg:text-ink"
-      >
-        {GUARANTEES.map((g, i) => (
-          <div
-            key={g.head}
-            className={`flex h-60 flex-col justify-between border-y border-paper p-7 lg:h-auto lg:gap-6 lg:border-x-0 lg:border-y-0 lg:border-t lg:border-ink lg:bg-paper lg:p-0 lg:pt-6 lg:text-ink ${i % 2 ? "bg-paper text-ink" : "bg-ink text-paper"}`}
-          >
-            <span className="hidden text-[13px] text-ink/60 lg:block">{String(i + 1).padStart(2, "0")}</span>
-            <h3 className="font-display text-[44px] leading-tight lg:text-[2.25rem]">{g.head}</h3>
-            <p className="text-justify text-[15px] font-medium lg:text-left">{g.desc}</p>
-          </div>
-        ))}
-      </section>
-
       <section
         id="register"
         className="flex flex-col gap-16 bg-paper px-6 py-24 text-ink md:px-12 md:py-[120px] lg:flex-row lg:gap-20"
@@ -344,45 +328,31 @@ export default function Home() {
             Protect my tokens
           </Cta>
         </div>
-        <ol className="flex flex-1 flex-col">
-          {REGISTER.map((s, i) => (
-            <li key={s.head} className="flex gap-8 border-t border-ink py-7">
-              <span className="font-display text-[28px]">{String(i + 1).padStart(2, "0")}</span>
-              <div className="flex flex-col gap-2">
-                <h3 className="font-display text-[36px] leading-tight">{s.head}</h3>
-                <p className="text-justify text-base leading-[1.55]">{s.desc}</p>
-              </div>
-            </li>
-          ))}
-        </ol>
+        <RegisterSteps steps={REGISTER} />
       </section>
 
-      <section className="flex flex-col gap-8 border-b border-paper px-6 py-16 md:px-12">
-        <Eyebrow>Built with</Eyebrow>
-        <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+      <section className="flex flex-col items-center gap-10 bg-paper px-6 pb-16 pt-4 text-ink md:px-12 md:pb-24 md:pt-0">
+        <Eyebrow className="tracking-[0.2em] uppercase text-ink/60">Built with</Eyebrow>
+        <ul className="flex flex-wrap items-center justify-center gap-x-14 gap-y-8">
           {BUILT_WITH.map((b) => (
-            <li key={b.head} className="flex flex-col gap-2 border-t border-paper pt-5">
-              <h3 className="font-display text-[32px]">{b.head}</h3>
-              <p className="text-justify text-[15px] leading-normal">{b.desc}</p>
+            <li key={b.name} className="flex items-center gap-3">
+              <Image
+                src={b.logo}
+                alt={b.wordmark ? b.name : ""}
+                width={b.w}
+                height={b.h}
+                unoptimized
+                className={`${b.size} w-auto`}
+              />
+              {!b.wordmark && <span className="font-display text-[28px] leading-none">{b.name}</span>}
             </li>
           ))}
         </ul>
       </section>
 
       <section className="flex flex-col gap-12 px-6 py-24 md:px-12 md:py-[120px] lg:flex-row lg:gap-20">
-        <Title className="lg:w-[420px] lg:shrink-0">Fair questions.</Title>
-        <div className="flex-1">
-          {FAQ.map((f) => (
-            <details key={f.q} open className="group border-t border-paper py-7">
-              <summary className="flex cursor-pointer list-none items-center justify-between gap-6 text-[22px] font-semibold [&::-webkit-details-marker]:hidden">
-                {f.q}
-                <Minus aria-hidden="true" className="hidden size-[22px] shrink-0 group-open:block" />
-                <Plus aria-hidden="true" className="size-[22px] shrink-0 group-open:hidden" />
-              </summary>
-              <p className="text-justify mt-3 max-w-[760px] text-base leading-[1.6]">{f.a}</p>
-            </details>
-          ))}
-        </div>
+        <Title className="lg:sticky lg:top-28 lg:w-[520px] lg:shrink-0 lg:self-start">Fair questions.</Title>
+        <FaqList items={FAQ} />
       </section>
 
       <section

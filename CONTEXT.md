@@ -23,9 +23,9 @@ Read `PRD.md` and `CLAUDE.md` before this file.
   Ethereum Sepolia (same deployer and nonce); always name the chain. All addresses in `deployments/`.
 - **Evidence on-chain:** scenario (b) with S2, full loop with real swaps to USDC (Run 3, 5 Dec, PR #45); delegate
   drill with two holders, a minOut enforced on-chain and an unregistered comparison wallet (Run 4, 5 Dec, PR #48).
-  Not yet run with the real executor: scenario (a), and a false alarm in the `PRD.md` sense (the same peer set again,
-  which must be ignored). Run 4's restore was a real change and raised an alarm that sold nothing. Batching across callbacks and ordering B are listed
-  as untested limitations in the README.
+  Not yet shown with the real executor: scenario (a); a false alarm with re-entry (`PRD.md` M12 3d: a legitimate
+  change sells a holder, who then buys back); and the same-value ignore on-chain. Run 4's restore raised an alarm that
+  sold nothing. Batching across callbacks and ordering B are listed as untested limitations in the README.
 - **M13 (self-serve judge drill, `DrillFactory`) is cut** (Razaqi, 5 Dec; first item of the `PRD.md` §16 cut order).
   `docs/drill-guide.md` §2 has the manual path with the existing scripts.
 - **App:** landing page (#44), dashboard screens (#40), Drill screen readiness checks (#41, #43), mobile nav (#42).
@@ -101,8 +101,8 @@ params (sender, recipient).
 | 2 | Run 4 (delegate drill) section in `docs/gates.md` | Razaqi, from Aga's 19-tx table | Done in `docs/tx-hashes.md` (#48) | Section in `docs/gates.md` |
 | 3 | Top up for the judging window | Aga | Done: `AlarmReactive` about 4.99 lREACT (1.59 balance + 3.4 system-contract reserves via `depositTo`, debt 0; the Drill screen shows only the balance). `AlarmExecutor` not topped up, 0.00099 ETH | Balances read on-chain |
 | 4 | Scenario (a): needs an `AttackerPeer` on **Base** | Aga | Not started | Full loop hashes recorded |
-| 5 | False alarm (same peer again). Ordering B is a documented limitation, not tested before submission | Aga | Not started | Hashes recorded |
-| 6 | Latency rows for Run 3 (S1 2 s, S2 1 s) | Bayu | Waits for #45 | In the latency doc and dashboard |
+| 5 | False alarm with re-entry (M12 3d) and the same-value ignore on-chain. Ordering B is a documented limitation, not tested before submission | Aga | Not started | Hashes recorded |
+| 6 | Latency rows for Run 3 (S1 2 s, S2 1 s) | Bayu | Open (#45 merged) | In the latency doc and dashboard |
 | 7 | Dashboard fixes from the fund-moving review (Aga and Razaqi, 5 Dec): approve a small amount or warn instead of the whole balance by default; add a re-arm (`updateSettings`) action on My protection. Also stale screens: last drill alarm, latency, Activity banner, slippage default copy | Bayu | Open | Fix merged and deployed |
 | 8 | Test the dashboard write flows on testnet | Bayu with the team | Not started | Tx hashes from the dashboard |
 | 9 | Write Aga's `AlarmReactive` choices (§5) into `PRD.md` §7.4, §8 and §18 | Aga, Razaqi agrees | Open | `PRD.md` matches the code |

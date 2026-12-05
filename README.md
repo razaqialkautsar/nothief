@@ -260,6 +260,11 @@ The fork test `test/fork/AlarmExecutor.fork.t.sol` runs a full exit through the 
   tx, one `onConfirm` callback) and S2 disarms. That phase sells the rest of every holder still in `AlarmExited`, for
   example after an alarm with a portion below 100%. Holders who are `Done` or re-armed are not sold by it.
 
+**Not tested on testnet before submission:** batching across callbacks (a `Progress` event starting the next batch
+needs more holders than one callback serves; covered by unit and fork tests only) and attack ordering B (`PRD.md`,
+M12). The testnet runs had one holder (Run 3) and two
+holders (Run 4, delegate drill).
+
 ## Dependencies
 
 All versions are pinned exactly. npm versions are locked in `contracts/package-lock.json` (`contracts/.npmrc` sets

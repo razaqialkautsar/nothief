@@ -328,3 +328,70 @@ tail of that input.
 |---|---|---|---|---|
 | Deploy `AlarmReactive` (2 lREACT) | Lasna | `0x8ab28e318c8b9635642357fdbc32b4c4788bb6ef10bbdafa9cb3f517b7e5e016` | 1796299212 | |
 | Deploy `AlarmExecutor` | Base Sepolia | `0x25d38d8f890b31a1fc094817e7bea737ea0322cc1549e83f75df13c45a19bf34` | 1796299313 | |
+
+### Run 3: full loop with the real executor, scenario (b), ordering A (5 Dec 2026)
+
+Run by Aga. One holder: Aga's testnet wallet `0x0BbF…160C` registered 100 DEMO with portion 50%, slippage 5%, mode
+**`AnyPrice`**, floor 0, and no deposit. All 24 txs below succeeded. Each one was read back with `scripts/check-tx.sh`
+(status, block timestamp, decoded events) [Fact: the txs below, read 5 Dec 2026]. Every `CallbackRequested` carries
+the hash of its origin tx in `originTxHash`, which ties each reactive tx to the event that caused it.
+
+| Step | Chain | Tx | Block timestamp | Reactive tx gas used |
+|---|---|---|---|---|
+| `setExecutor(AlarmExecutor)`: 5 static subscriptions (owner tx, not a reactive tx; 77,721 gas) | Lasna | `0x8b2d9ee6880ed4516be1794d535972b9c6f332ed2c5b35ebf7b7542f40c331f3` | 1796450141 | |
+| Fund `AlarmExecutor` with 0.001 ETH for callback fees | Base Sepolia | `0x4ade489b6b71f8c8b2cb454611cc4a3920e17a469fd429d2133dc6bba7bea2fc` | 1796450611 | |
+| `DemoOFT.approve(AlarmExecutor, 100 DEMO)` | Base Sepolia | `0x882ba7050e60c8f79506999c8cea273ab518cba26a2539ae74cd0378ad21e702` | 1796450888 | |
+| `register(DemoOFT, 40161, 5000, 500, AnyPrice, 0)` emits `Registered` | Base Sepolia | `0x6df6f8292db2324f867cf3eaf16d25d5ab774b18898192b8a58169d357664122` | 1796450905 | |
+| reactive: `TokenTracked`, 4 dynamic subscriptions, Base peer and delegate baselines | Lasna | `0xf8c7a4b715dc71927c5191bccc10a5a6e44e23fc4a759d7496032d2b6ef42f51` | 1796450904 | 322,752 |
+| `BaselineReporter.report(DemoOFT, 40245)` | Ethereum Sepolia | `0x43da3ccba464eb156fae93b99426f55becf0eea1d8f92bd0cbbac0798c259e53` | 1796450964 | |
+| reactive: chain-X baselines, unsubscribe `Baseline` | Lasna | `0x25b593dbd90ea878f684c2f520a08a280e1007f339ed8892d7bc1ce873fc88af` | 1796450963 | 157,876 |
+| Swap 50 DEMO in the pool (sets the reference price) | Base Sepolia | `0xa25ec7a9019629eb928047d14eb133511f7c0c7c90deadfafa6c5ec6a467e203` | 1796451063 | |
+| reactive: `RefPriceUpdated` (9.763e19) | Lasna | `0xf15b98b8daadde3324aaf40a1ddd65c369a5afdc95016e794946876e40e15095` | 1796451062 | 126,180 |
+| **Hijack:** Base `DemoOFT.setPeer(40161, AttackerPeer)` emits `PeerSet` | Base Sepolia | `0x04b98c2e02a1d9dabcf5a4e5707ef27d73025c63307ebf52e2145c08e154ef29` | **1796451227** | |
+| reactive: `Alarm` (reason 1), `S2Armed`, `CallbackRequested(onAlarm, originTxHash = hijack)` | Lasna | `0xec644b0162db05a447c86dc59418f4760441dfb97dc2c450e7ec76a30d80e10f` | 1796451227 | 187,776 |
+| callback `onAlarm`: **50 DEMO → 4,864 USDC units (0.004864 USDC) to the holder**, `ExitExecuted`, `ExitCompleted(1)` (260,343 gas) | Base Sepolia | `0x13ece33ae57fcaa9590e82f2096a1927624d1024c7a8758d187143a11c3548e6` | **1796451229** | |
+| reactive: `RefPriceUpdated` from the exit swap itself | Lasna | `0x8ec80c593ec6087fa1039544b95ad0f9ba0dc29bc1acd6b7f66bd9b733933afa` | 1796451228 | 91,968 |
+| reactive: `ExitRunEnded(1)` | Lasna | `0xe30e0fb9498e321f8e0fbbe3a9d8b3d14d537e0c8c6a266aef024b5017270ffb` | 1796451228 | 80,584 |
+| Fake mint: `AttackerPeer` sends 500,000 DEMO toward Base (`FakeMintSent`) | Ethereum Sepolia | `0xb0cc468a5fc0147b3c3af97b11a2c209205c8b239845a80807de65fa4848f65e` | 1796451348 | |
+| `OFTReceived` from EID 40161: 500,000 fake DEMO minted to the holder | Base Sepolia | `0x4475e1c15f4056fe89f832d7c870a0c64c149d46d45a7934fbe327c25aab9810` | **1796451421** | |
+| reactive: unsubscribe S2, `S2Confirmed`, `CallbackRequested(onConfirm, originTxHash = OFTReceived tx)` | Lasna | `0x9c54ddc70e8c2009117fac2ef3092c4c3ff4e01770c548f6b8ee1d6a8184a106` | 1796451420 | 115,162 |
+| callback `onConfirm`: **the other 50 DEMO → 4,859 USDC units to the holder**, `ExitExecuted`, `ExitCompleted(2)` (225,710 gas) | Base Sepolia | `0xb388e971617c90a106655abe81b6762d0454754f5c83779bc64f9ffeb18adf55` | **1796451422** | |
+| reactive: `RefPriceUpdated` from the exit swap | Lasna | `0xc6158995601108a215b226c234010245b78aeeb600b6d5cb31af672362f4213c` | 1796451421 | 91,992 |
+| reactive: `ExitRunEnded(2)` | Lasna | `0x0dfc28574e28b0768e9b05c7aba6c59a84d14c165b41d818f95bd9f93c3d97b5` | 1796451421 | 80,474 |
+| Restore: Base `DemoOFT.setPeer(40161, DemoOFT on Ethereum Sepolia)` | Base Sepolia | `0x762f2cd28d6e0e5f2978c4cbc90883fc7fed77f1dbf9cf95bb10247c3d5bbdc1` | 1796452347 | |
+| reactive: `Alarm` (reason 1), `S2Armed`, `CallbackRequested` (see finding 1) | Lasna | `0xd6c756072a74ee9e0fc98fb16dbb5717ed6fcc46ad46f05fcb17e140d22fb8e7` | 1796452346 | 133,664 |
+| callback `onAlarm`: holder already `Done`, nothing sold, `ExitCompleted(1)` (94,431 gas) | Base Sepolia | `0x06ff1584065223f3a72117a14f530962a4223d8398bed85a4e9653baac624b7b` | 1796452348 | |
+| reactive: `ExitRunEnded(1)` | Lasna | `0x1e65e404eb20dfd964b604008ab88d9948b6e5087a5e38bc8ba4d835e501a50f` | 1796452347 | 80,596 |
+
+**Results [Fact: the txs above]:**
+- **The full loop runs with the real executor.** The hijack on Base reached a real swap to USDC on Base, and the fake
+  mint reached a second swap of the remainder. No script or keeper acted between the steps.
+- **Latency, Base block timestamps (n = 1 each):** hijack → `onAlarm` **2 s**; fake tokens minted (`OFTReceived`) →
+  `onConfirm` **1 s**.
+- **Proceeds go only to the holder.** In both callbacks the pool's `Swap` has `recipient` = the holder, and the USDC
+  `Transfer` goes from the pool to the holder in the same tx. The router approval is reset to 0. Afterwards
+  `AlarmExecutor` holds 0 DEMO and 0 USDC.
+- **Ordering A:** the fake mint was sent 121 s after the hijack and arrived on Base 194 s after it (LayerZero
+  delivery). The alarm-phase exit had sold half of the position 192 s before the fake tokens existed.
+- **Cost:** `AlarmReactive` went from 2 to 1.7862 lREACT (0.2138 for `setExecutor` and 11 reactive txs, debt 0).
+  `AlarmExecutor` paid 0.0000046 ETH for 3 callbacks (0.001 → 0.000995362 ETH). Max `react()` gas 322,752.
+
+**Not shown by this run:**
+- Price protection. The holder chose `AnyPrice`, so every `minOut` was 0. The ladder, the floor and the slippage
+  limit ran only in unit, fork and integration tests.
+- Batching across callbacks (one holder only), scenario (a), the delegate drill, and an unregistered comparison wallet.
+
+**Findings:**
+1. **Restoring the peer is an alarm too.** At the hijack the baseline moves to the attacker's peer. Setting the real
+   peer back is a change against that baseline, so it raised `Alarm` (reason 1) and re-armed S2. The holder was already
+   `Done`, so nothing was sold. A holder who re-arms with `updateSettings` **before** the restore would be sold by it.
+   Drill order: restore first, then re-arm.
+2. **S2 stays armed after the run.** `s2Watch(DemoOFT)` read `(84532, DemoOFT, 40161, true)` after the restore
+   [Fact: `eth_call` on Lasna, 5 Dec 2026], because the restore re-armed it. S2 is one-shot
+   (`AlarmReactive._onOftReceived`): the next `OFTReceived` from EID 40161 on Base `DemoOFT`, even a legitimate bridge
+   transfer, disarms it and starts a confirm phase (one reactive tx, one `onConfirm` callback). That phase sells the
+   rest of every holder still in `AlarmExited`. Nobody is in that state now. `resetRun` does not disarm S2: it only
+   clears `exitRun`, and it reverts when no run is active.
+3. **Chain clocks differ by about a second.** Several reactive txs on Lasna have a block timestamp 1 s **before** the
+   origin tx on Base or Ethereum Sepolia that caused them (for example `register` at 1796450905, reactive tx at
+   1796450904). Latency is therefore taken only between two Base timestamps.

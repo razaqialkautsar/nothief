@@ -72,6 +72,17 @@ for path in glob.glob(os.path.join(root, "contracts", "out", "*.sol", "*.json"))
         indexed.setdefault(sig, [i.get("indexed", False) for i in item["inputs"]])
         names.setdefault(sig, [i["name"] for i in item["inputs"]])
 
+# Forge names custom types (for example `AlarmExecutor.FailureMode`) where the ABI has `uint8`: map such a signature
+# to the ABI signature with the same name and argument count.
+by_name = {}
+for sig in indexed:
+    by_name.setdefault((sig.split("(")[0], sig.count(",")), []).append(sig)
+for t, sig in list(topics.items()):
+    if sig not in indexed:
+        same = by_name.get((sig.split("(")[0], sig.count(",")), [])
+        if len(same) == 1:
+            topics[t] = same[0]
+
 labels = {}
 for path in glob.glob(os.path.join(root, "deployments", "*.json")):
     d = json.load(open(path, encoding="utf-8"))

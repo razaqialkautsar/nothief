@@ -125,14 +125,14 @@ const REGISTER = [
 
 /**
  * Official marks in their own colours, from each project's own source: Reactive (Reactive-Network/documentation,
- * rn-docs-logo-black.svg, icon only), LayerZero (LayerZero-Labs/devtools, logo-light.svg, icon only), Base
- * (base/brand-kit, Base_square_blue.svg) and Ethereum (the ethereum.org glyph in app/asset/ethereum.png).
+ * rn-docs-logo-black.svg, icon only), LayerZero (LayerZero-Labs/devtools, logo-light.svg) and Base
+ * (base/brand-kit, Base_lockup_2color.svg) as their full wordmark logos, with no name beside them, and Ethereum (the ethereum.org glyph in app/asset/ethereum.png).
  */
 const BUILT_WITH = [
-  { name: "Reactive Network", logo: "/img/brands/reactive.svg", w: 32, h: 32 },
-  { name: "LayerZero", logo: "/img/brands/layerzero.svg", w: 138, h: 241 },
-  { name: "Base", logo: "/img/brands/base.svg", w: 1280, h: 1280 },
-  { name: "Ethereum", logo: "/img/brands/ethereum.png", w: 158, h: 256 },
+  { name: "Reactive Network", logo: "/img/brands/reactive.svg", w: 32, h: 32, wordmark: false, size: "h-9" },
+  { name: "LayerZero", logo: "/img/brands/layerzero.svg", w: 912, h: 241, wordmark: true, size: "h-10" },
+  { name: "Base", logo: "/img/brands/base.svg", w: 1280, h: 324, wordmark: true, size: "h-7" },
+  { name: "Ethereum", logo: "/img/brands/ethereum.png", w: 158, h: 256, wordmark: false, size: "h-9" },
 ];
 
 const FAQ = [
@@ -335,8 +335,15 @@ export default function Home() {
         <ul className="flex flex-wrap items-center justify-center gap-x-14 gap-y-8">
           {BUILT_WITH.map((b) => (
             <li key={b.name} className="flex items-center gap-3">
-              <Image src={b.logo} alt="" width={b.w} height={b.h} unoptimized className="h-9 w-auto" />
-              <span className="font-display text-[28px] leading-none">{b.name}</span>
+              <Image
+                src={b.logo}
+                alt={b.wordmark ? b.name : ""}
+                width={b.w}
+                height={b.h}
+                unoptimized
+                className={`${b.size} w-auto`}
+              />
+              {!b.wordmark && <span className="font-display text-[28px] leading-none">{b.name}</span>}
             </li>
           ))}
         </ul>

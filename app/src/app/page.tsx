@@ -1,5 +1,5 @@
 import Image from "next/image";
-import { ArrowRightLeft, Eye, Minus, Plus, Siren } from "lucide-react";
+import { ArrowRightLeft, Eye, Siren } from "lucide-react";
 import type { ReactNode } from "react";
 import { ChainRail, type Chain } from "@/components/ChainRail";
 import { CHAIN_LOOK } from "@/config/chainLook";
@@ -8,6 +8,7 @@ import { HeroScroll } from "@/components/HeroScroll";
 import { LiveFigure as Figure } from "@/components/LiveFigure";
 import { PinnedStage } from "@/components/PinnedStage";
 import { RevealInStage } from "@/components/RevealInStage";
+import { FaqList } from "@/components/FaqList";
 import { RegisterSteps } from "@/components/RegisterSteps";
 import { SiteNav } from "@/components/SiteNav";
 import { LINKS } from "@/lib/links";
@@ -350,19 +351,8 @@ export default function Home() {
       </section>
 
       <section className="flex flex-col gap-12 px-6 py-24 md:px-12 md:py-[120px] lg:flex-row lg:gap-20">
-        <Title className="lg:w-[420px] lg:shrink-0">Fair questions.</Title>
-        <div className="flex-1">
-          {FAQ.map((f) => (
-            <details key={f.q} open className="group border-t border-paper py-7">
-              <summary className="flex cursor-pointer list-none items-center justify-between gap-6 text-[22px] font-semibold [&::-webkit-details-marker]:hidden">
-                {f.q}
-                <Minus aria-hidden="true" className="hidden size-[22px] shrink-0 group-open:block" />
-                <Plus aria-hidden="true" className="size-[22px] shrink-0 group-open:hidden" />
-              </summary>
-              <p className="text-justify mt-3 max-w-[760px] text-base leading-[1.6]">{f.a}</p>
-            </details>
-          ))}
-        </div>
+        <Title className="lg:sticky lg:top-28 lg:w-[520px] lg:shrink-0 lg:self-start">Fair questions.</Title>
+        <FaqList items={FAQ} />
       </section>
 
       <section

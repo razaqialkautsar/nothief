@@ -21,9 +21,11 @@ type Box = readonly [left: number, top: number, width: number, height: number];
  * Place a layer on both stages: `wide` is the Figma position and size (design px, 1920 x 1080), `tall` the phone
  * position (1080 x 1920). Both go into custom properties and `.hl` (globals.css) picks the pair for the screen, so
  * one DOM serves both and nothing is drawn twice. `tall: null` hides the layer on phones.
+ * `depth` is how far the layer moves against the cursor (cursor parallax, globals.css): far layers little, near ones more.
  */
-const layer = (wide: Box, tall: Box | null): CSSProperties =>
+const layer = (wide: Box, tall: Box | null, depth = 0): CSSProperties =>
   ({
+    "--d": depth,
     "--wl": u(wide[0]),
     "--wt": u(wide[1]),
     "--ww": u(wide[2]),
@@ -93,7 +95,19 @@ const SKY_DRIFT: Shader = {
  * HTML-in-Canvas, which ships only behind a Chrome flag, so they are baked into images. Exports are cut at the frame
  * edge, so each sits where its visible part starts. Not resized by next/image: resampling would smear the dither.
  */
-function Baked({ src, wide, tall }: { src: string; wide: Box; tall: Box | null }) {
+function Baked({
+  src,
+  wide,
+  tall,
+  depth = 0,
+  className = "",
+}: {
+  src: string;
+  wide: Box;
+  tall: Box | null;
+  depth?: number;
+  className?: string;
+}) {
   return (
     <Image
       src={src}
@@ -102,8 +116,8 @@ function Baked({ src, wide, tall }: { src: string; wide: Box; tall: Box | null }
       height={wide[3]}
       unoptimized
       loading="eager"
-      className={`hl max-w-none${hideOnTall(tall)}`}
-      style={layer(wide, tall)}
+      className={`hl max-w-none${hideOnTall(tall)} ${className}`}
+      style={layer(wide, tall, depth)}
     />
   );
 }
@@ -172,22 +186,23 @@ export function HeroArt({ lines }: { lines: string[] }) {
       {/* 10:3 sky: baked (cloud fill + dither + 20% shade + white frame). On phones it is scaled up so the frame falls outside the stage. */}
       <Baked src="/img/hero/sky.webp" wide={[0, 0, 1920, 1080]} tall={[-1207, -21.6, 3494, 1965.6]} />
       {hasGpu && <LiveSky />}
+      <div aria-hidden="true" className="hero-light" />
 
       {/* 15:2 birds, small and soft, far away */}
-      <div className="hl blur-[2px]" style={layer([369, 30, 372.364, 180], [620, 150, 300, 145])}>
+      <div className="hl intro-fade blur-[2px]" style={layer([369, 30, 372.364, 180], [620, 150, 300, 145], 0.15)}>
         <Image src="/img/hero/birds.webp" alt="" fill sizes="20vw" className="object-contain" />
       </div>
       {/* 10:120 chrome card (with its drop shadow) */}
-      <Baked src="/img/hero/card.webp" wide={[86, 316, 1776, 730]} tall={[140, 290, 800, 329]} />
+      <Baked src="/img/hero/card.webp" wide={[86, 316, 1776, 730]} tall={[140, 290, 800, 329]} depth={0.25} />
       {/* 9:2 Doberman, stretched into motion streaks (wide stage only: the streaks run sideways) */}
-      <Baked src="/img/hero/dog-stretch.webp" wide={[197, 0, 1608, 1033]} tall={null} />
+      <Baked src="/img/hero/dog-stretch.webp" wide={[197, 0, 1608, 1033]} tall={null} depth={0.35} className="intro-fade" />
 
       {/* 14:7 and 14:13: lines right-aligned to x 1100, their tops at 709 and 804. On phones they are centred under the wordmark. */}
       <p data-part="type" className="hero-type absolute inset-0 font-coolvetica text-black">
         {lines.map((line, i) => (
           <span
             key={line}
-            className="hero-tag block whitespace-nowrap leading-none"
+            className="hero-tag intro-tag block whitespace-nowrap leading-none"
             style={{ "--wt": u(LINE_TOPS[i]), "--tt": tu(TALL_LINE_TOPS[i]) } as CSSProperties}
           >
             {line}
@@ -196,23 +211,28 @@ export function HeroArt({ lines }: { lines: string[] }) {
       </p>
 
       {/* 14:11 birds, mirrored, flying in from the top right */}
-      <div className="hl -scale-x-100 max-md:hidden" style={layer([1557, -52, 585, 282.788], null)}>
+      <div className="hl intro-fade -scale-x-100 max-md:hidden" style={layer([1557, -52, 585, 282.788], null, 0.2)}>
         <Image src="/img/hero/birds.webp" alt="" fill sizes="30vw" className="object-contain" />
       </div>
       {/* 10:97 cloud, right */}
-      <Baked src="/img/hero/cloud-right.webp" wide={[1342, 74, 578, 348]} tall={[690, 60, 420, 253]} />
+      <Baked src="/img/hero/cloud-right.webp" wide={[1342, 74, 578, 348]} tall={[690, 60, 420, 253]} depth={0.7} />
       {/* 10:85 Doberman. On phones it sits in the middle, below the wordmark. */}
-      <div className="hl" style={layer([1117, -104, 727, 1137.452], [90, 640, 900, 1408])}>
-        <Image
-          src="/img/hero/dog-face.webp"
-          alt="A Doberman in orange-tinted aviator sunglasses, on guard"
-          fill
-          priority
-          sizes="(min-width: 768px) 40vw, 90vw"
-        />
+      {/* It fades in on load, then breathes and sways a little (globals.css); each motion sits on its own wrapper. */}
+      <div className="hl intro-dog" style={layer([1117, -104, 727, 1137.452], [90, 640, 900, 1408], 0.5)}>
+        <div className="dog-sway absolute inset-0">
+          <div className="dog-breathe absolute inset-0">
+            <Image
+              src="/img/hero/dog-face.webp"
+              alt="A Doberman in orange-tinted aviator sunglasses, on guard"
+              fill
+              priority
+              sizes="(min-width: 768px) 40vw, 90vw"
+            />
+          </div>
+        </div>
       </div>
       {/* 10:99 cloud, bottom left */}
-      <Baked src="/img/hero/cloud-bottom.webp" wide={[0, 757, 692, 323]} tall={[-220, 1650, 692, 323]} />
+      <Baked src="/img/hero/cloud-bottom.webp" wide={[0, 757, 692, 323]} tall={[-220, 1650, 692, 323]} depth={0.9} />
 
       {/* 13:3, 13:4, 14:5: the wordmark, its "o" a red no-entry sign. Phone positions are the wide ones at 0.6566. */}
       <h1 data-part="type" className="absolute inset-0">
@@ -224,12 +244,12 @@ export function HeroArt({ lines }: { lines: string[] }) {
           height={221.949}
           unoptimized
           priority
-          className="hl max-w-none"
-          style={layer([140.45, 381.26, 974.692, 221.949], [220, 360, 640, 146])}
+          className="hl intro-mark max-w-none"
+          style={layer([140.45, 381.26, 974.692, 221.949], [220, 360, 640, 146], 0.4)}
         />
         <span
-          className="hl flex items-center justify-center"
-          style={layer([345.86, 450.86, 137.133, 137.133], [354.9, 405.7, 90, 90])}
+          className="hl intro-ring flex items-center justify-center"
+          style={layer([345.86, 450.86, 137.133, 137.133], [354.9, 405.7, 90, 90], 0.4)}
         >
           <span className="hero-slash block -rotate-45 bg-[red]" />
         </span>
@@ -239,13 +259,13 @@ export function HeroArt({ lines }: { lines: string[] }) {
           width={169}
           height={169}
           unoptimized
-          className="hl max-w-none"
-          style={layer([329, 434, 169, 169], [343.8, 394.6, 111, 111])}
+          className="hl intro-ring max-w-none"
+          style={layer([329, 434, 169, 169], [343.8, 394.6, 111, 111], 0.4)}
         />
       </h1>
 
       {/* 14:8 cloud, top left, in front of everything */}
-      <Baked src="/img/hero/cloud-top.webp" wide={[0, 0, 817, 451]} tall={[-180, -30, 640, 353]} />
+      <Baked src="/img/hero/cloud-top.webp" wide={[0, 0, 817, 451]} tall={[-180, -30, 640, 353]} depth={1.1} />
     </>
   );
 }

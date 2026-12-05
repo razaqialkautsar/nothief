@@ -1,6 +1,6 @@
 "use client";
 
-import { useRef } from "react";
+import { useEffect, useRef } from "react";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { useGSAP } from "@gsap/react";
@@ -13,6 +13,11 @@ gsap.registerPlugin(ScrollTrigger, useGSAP);
 const NOSE_ORIGIN = `${(1240 / 1920) * 100}% ${(662 / 1080) * 100}%`;
 /** The same nose on the phone stage (1080 x 1920): the Doberman box is x 90, y 640, 900 x 1408, nose at 0.169 / 0.674 of it. */
 const NOSE_ORIGIN_TALL = `${((90 + 0.169 * 900) / 1080) * 100}% ${((640 + 0.674 * 1408) / 1920) * 100}%`;
+
+/** Cursor parallax runs only with a mouse and with motion allowed. */
+const PARALLAX_MEDIA = "(hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference)";
+/** Share of the way to the cursor the layers catch up each frame: low is floaty, high is snappy. */
+const PARALLAX_EASE = 0.06;
 
 /** Scroll length of the pinned hero, in viewport heights. Most of it goes to the running sentence. */
 const PIN_VIEWPORTS = 6;
@@ -28,8 +33,43 @@ const PAYOFF = "Automatically.";
  */
 export function HeroScroll() {
   const root = useRef<HTMLDivElement>(null);
+  const stageRef = useRef<HTMLDivElement>(null);
   const lineRef = useRef<HTMLSpanElement>(null);
   const jumpRef = useRef<JumpProgress>({ p: 0 });
+
+  // Cursor parallax: the cursor position (-1 to 1 from the centre) eases into --mx / --my on the stage; the layers
+  // read it in globals.css. Only with a mouse, only with motion allowed, and only while the hero is on screen.
+  useEffect(() => {
+    const stage = stageRef.current;
+    if (!stage || !window.matchMedia(PARALLAX_MEDIA).matches) return;
+    let target = { x: 0, y: 0 };
+    const cur = { x: 0, y: 0 };
+    let frame = 0;
+    const tick = () => {
+      cur.x += (target.x - cur.x) * PARALLAX_EASE;
+      cur.y += (target.y - cur.y) * PARALLAX_EASE;
+      stage.style.setProperty("--mx", cur.x.toFixed(4));
+      stage.style.setProperty("--my", cur.y.toFixed(4));
+      const settled = Math.abs(target.x - cur.x) < 1e-3 && Math.abs(target.y - cur.y) < 1e-3;
+      frame = settled ? 0 : requestAnimationFrame(tick);
+    };
+    const aim = (x: number, y: number) => {
+      target = { x, y };
+      if (!frame) frame = requestAnimationFrame(tick);
+    };
+    const onMove = (e: PointerEvent) => {
+      if (window.scrollY > window.innerHeight) return;
+      aim((e.clientX / window.innerWidth) * 2 - 1, (e.clientY / window.innerHeight) * 2 - 1);
+    };
+    const onLeave = () => aim(0, 0);
+    window.addEventListener("pointermove", onMove, { passive: true });
+    document.documentElement.addEventListener("pointerleave", onLeave);
+    return () => {
+      window.removeEventListener("pointermove", onMove);
+      document.documentElement.removeEventListener("pointerleave", onLeave);
+      cancelAnimationFrame(frame);
+    };
+  }, []);
 
   useGSAP(
     () => {
@@ -116,7 +156,7 @@ export function HeroScroll() {
     <div ref={root} className="group relative overflow-hidden bg-ink">
       <section aria-label="nothief" className="relative h-svh overflow-hidden bg-paper">
         <div data-part="card" className="absolute inset-0 bg-paper will-change-transform">
-          <div data-part="stage" className="hero-stage will-change-transform">
+          <div ref={stageRef} data-part="stage" className="hero-stage will-change-transform">
             <HeroArt lines={TAGLINE} />
           </div>
           <div data-part="dark" className="pointer-events-none absolute inset-0 bg-ink opacity-0" />

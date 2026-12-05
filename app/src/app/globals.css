@@ -68,6 +68,105 @@ body {
   }
 }
 
+/* Cursor parallax. HeroScroll sets --mx and --my (-1 to 1) on the stage; each layer moves against the cursor by
+   its depth --d, in percent of the stage width. Uses `translate`, so it never fights the GSAP scroll transforms. */
+.hl {
+  translate: calc(var(--mx, 0) * var(--d, 0) * -1cqw) calc(var(--my, 0) * var(--d, 0) * -1cqw);
+}
+/* A soft light over the sky that follows the cursor a little. */
+.hero-light {
+  position: absolute;
+  left: 50%;
+  top: 40%;
+  width: 70cqw;
+  aspect-ratio: 1;
+  margin: -35cqw 0 0 -35cqw;
+  border-radius: 50%;
+  background: radial-gradient(closest-side, rgb(255 255 255 / 0.28), transparent);
+  translate: calc(var(--mx, 0) * 18cqw) calc(var(--my, 0) * 10cqw);
+  pointer-events: none;
+}
+
+/* Hero entrance and idle motion. Pure CSS, so it runs from the first paint with no flash and no JS. None of it
+   runs with reduced motion: the hero then shows still, as designed. */
+@media (prefers-reduced-motion: no-preference) {
+  .intro-dog {
+    animation: intro-dog 1.3s cubic-bezier(0.22, 1, 0.36, 1) 0.1s both;
+  }
+  .intro-mark {
+    animation: intro-mark 0.9s cubic-bezier(0.65, 0, 0.35, 1) 0.35s both;
+  }
+  .intro-ring {
+    animation: intro-ring 0.9s cubic-bezier(0.34, 1.56, 0.64, 1) 0.85s both;
+  }
+  .intro-tag {
+    animation: intro-tag 0.7s cubic-bezier(0.22, 1, 0.36, 1) 1.1s both;
+  }
+  .intro-fade {
+    animation: intro-fade 1.6s ease-out both;
+  }
+  /* The Doberman breathes (a slow rise of the chest) and its head sways a little, on two periods so they never
+     line up into a loop the eye can see. */
+  .dog-breathe {
+    transform-origin: 50% 100%;
+    animation: dog-breathe 4.6s ease-in-out 1.4s infinite;
+  }
+  .dog-sway {
+    transform-origin: 45% 85%;
+    animation: dog-sway 7.3s ease-in-out 1.4s infinite;
+  }
+}
+@keyframes intro-dog {
+  from {
+    opacity: 0;
+    transform: scale(1.06) translateY(2%);
+    filter: blur(14px);
+  }
+}
+@keyframes intro-mark {
+  from {
+    clip-path: inset(0 100% 0 0);
+    transform: translateX(-3%);
+  }
+  to {
+    clip-path: inset(0 0 0 0);
+  }
+}
+@keyframes intro-ring {
+  from {
+    opacity: 0;
+    transform: rotate(-140deg) scale(0.6);
+  }
+}
+@keyframes intro-tag {
+  from {
+    opacity: 0;
+    transform: translateY(24px);
+  }
+}
+@keyframes intro-fade {
+  from {
+    opacity: 0;
+  }
+}
+@keyframes dog-breathe {
+  50% {
+    transform: scale(1.008, 1.014);
+  }
+}
+@keyframes dog-sway {
+  0%,
+  100% {
+    transform: rotate(0deg);
+  }
+  30% {
+    transform: rotate(0.7deg) translateY(-0.3%);
+  }
+  65% {
+    transform: rotate(-0.5deg);
+  }
+}
+
 /* The tagline under the wordmark: centred on phones, right-aligned to x 1100 of the Figma frame from md. */
 .hero-type {
   font-size: calc(52 / 10.8 * 1cqw);
